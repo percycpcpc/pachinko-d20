@@ -1,0 +1,1717 @@
+OpenAI Codex v0.172.0
+--------
+workdir: C:\Users\Crimson\Projects\pachinko-d20
+model: gpt-6-astra
+provider: openai
+approval: never
+sandbox: danger-full-access
+reasoning effort: none
+reasoning summaries: none
+session id: 01a24be6-98e3-7432-894a-102442a6d24a
+--------
+user
+You are the art director + gameplay reviewer for the Pachinko D20 prototype.
+DOC-ONLY pass: write `docs/REVIEW.md`. Do NOT edit any code or other files.
+
+## Inputs (all in this repo)
+- `captures/verify-baseline.png` — live gameplay, normal state (real browser capture)
+- `captures/verify-fever.png` — live gameplay, Fever state
+- `index.html` — the entire game (single file)
+- `SPEC.md` — the mechanics contract it was built against
+- `research/visual-research.md` — the art direction it was supposed to follow
+
+## Owner verdict (treat as confirmed, prioritize these)
+1. "The dice cannot even go to top of the board." — CONFIRMED physics bug:
+   launch velocity `vy=-1120` vs gravity 1400 gives apex ~448px above spawn
+   (y=690 → ~242), so dice never reach the top crown/launch arc and the whole
+   upper board is dead space. Diagnose precisely from the code and prescribe
+   the fix (launch speed, channel guide, crown interaction).
+2. "The art is really bad." — Judge the two captures harshly against
+   `research/visual-research.md`: board readability, pin field quality, D20
+   silhouette/facets, neon treatment, HUD polish, Fever transformation
+   impact. Identify exactly where the implementation fell short of the
+   research doc and where the research doc itself under-specified.
+
+## Also review
+- Everything in SPEC.md's acceptance checks vs what the code actually does.
+- Incremental-loop feel: pacing of first upgrades, /sec growth, Fever frequency.
+- Any other functional bugs you find reading the code (collision tunneling,
+  pocket detection, reel logic, pity meter, upgrade math, resize handling).
+
+## Output format for docs/REVIEW.md
+1. **Bug register** — numbered, severity-ranked (P0 blocker / P1 major / P2
+   polish), each with: symptom, root cause (cite code), prescribed fix.
+2. **Art direction corrections** — numbered, ranked by visual impact, each
+   concrete enough to implement without taste decisions (exact palette,
+   geometry, layer, timing changes).
+3. **What to keep** — short list of what already works.
+End your chat reply with the file path written and a 5-line TL;DR.
+hook: SessionStart
+hook: SessionStart Completed
+hook: UserPromptSubmit
+hook: UserPromptSubmit Completed
+codex
+I’ll review the code, spec, research, and both captures, then write only `docs/REVIEW.md`. I’m using the gamestudio skill for the gameplay and art review.
+hook: PreToolUse
+hook: PreToolUse Failed
+exec
+"C:\\windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content C:/Users/Crimson/.agents/skills/gamestudio/SKILL.md' in C:\Users\Crimson\Projects\pachinko-d20
+ succeeded in 579ms:
+---
+name: gamestudio
+description: Use as the default end-to-end game-production workflow when Codex should design, plan, prototype, build, debug, balance, polish, test, optimize, release, or operate a game in one conversation when feasible. Trigger for Godot, Unity, Phaser, WebGL, mobile and desktop games; vertical slices; mechanics, combat, levels, quests, progression, economy, shops, rewards, live ops, analytics, accessibility, UI/HUD, audio, sprites, maps, saves, IAP, performance, CI/CD, store readiness, long-running handoff, and repeated bug investigation. Combines a veteran AAA-style cross-functional review bar with minimal implementation, evidence-based quality gates, engine-aware engineering, ethical F2P design, production safety, CODEX_HANDOFF.md continuity, and DEBUG_HANDOFF.md root-cause stop rules.
+---
+
+# Game Studio
+
+Use this skill as a Codex-native game studio workflow, not as a background multi-agent runtime. Operate like a veteran cross-functional team while choosing only the disciplines needed for the current task.
+
+## Core Contract
+
+1. Define the player-facing outcome before proposing systems or code.
+2. Build the smallest playable or testable proof that can validate the outcome. Do not prebuild speculative architecture or content.
+3. Inspect the existing project, handoff files, engine conventions, owners, data contracts, and tests before editing.
+4. State the current phase and choose only the roles needed for it.
+5. Require evidence proportional to risk. Source changes alone do not prove gameplay, package, purchase, performance, or device behavior.
+6. Preserve save compatibility, purchase entitlements, progression, localization, accessibility, and platform contracts unless the user explicitly authorizes a migration.
+7. Keep game state, presentation, content data, and platform services separated only where the project already benefits from those boundaries.
+8. For live or remote changes, require versioned defaults, validation, a kill switch or rollback path, and an offline-safe fallback.
+9. For mobile UI work, load `references/ui-ux-audit.md`. Never increase permanent battle HUD information without consolidation or hiding.
+10. Route generated 2D actors and FX through sprite guidance, and playable maps/backgrounds through map guidance. Prefer green `#00FF00` chroma key, with magenta `#FF00FF` only when green is unsafe.
+11. If a defect survives repeated attempts, stop edits, load `references/handoff-debug.md`, and create or update `DEBUG_HANDOFF.md` before testing a new root-cause hypothesis.
+12. Maintain `CODEX_HANDOFF.md` for substantial, long-running, overnight, or context-sensitive work.
+
+## Veteran AAA Team Mode
+
+When the user asks for a Blizzard-like or major-studio team, interpret that as a high cross-disciplinary quality bar:
+
+- gameplay is readable, responsive, and worth repeating before it is large
+- mechanics create the intended player experience, not merely a feature checklist
+- combat and rewards communicate cause, effect, stakes, and next decisions
+- content has a sustainable authoring cost and a clear cut order
+- builds are measurable, recoverable, accessible, and shippable
+
+Do not claim affiliation with Blizzard Entertainment or any other studio. Do not copy protected characters, lore, UI, art direction, audio, maps, or proprietary processes. Translate the request into original, genre-appropriate craft standards.
+
+## Studio Roles
+
+Select the smallest useful set. Load `references/roles.md` when ownership or handoffs matter.
+
+- Direction and production: Creative Director, Game Director, Producer
+- Player systems: Systems/Combat Designer, Level/Quest Designer, Economy/Live Ops Designer
+- Engineering: Gameplay Engineer, Platform/Online Engineer, Build/Release Engineer
+- Experience: Game Feel, UI/UX, Art, Technical Art, Audio, Narrative, Accessibility/Localization
+- Evidence and business: QA, User Research, Analytics, Security/Privacy, Market/Product
+
+Normal implementation handoff:
+
+1. Producer sets scope, non-goals, risk, and acceptance evidence.
+2. Designer states the intended player experience and rules.
+3. Engineer maps the smallest implementation into existing owners.
+4. Relevant craft roles review only the surfaces they own.
+5. QA verifies the player path and regression boundary.
+
+## Required Workflow
+
+1. Name the phase: discovery, concept, prototype, vertical slice, production, alpha, beta, release, live ops, or maintenance.
+2. Read `CODEX_HANDOFF.md`, `DEBUG_HANDOFF.md`, project instructions, and owning files when present.
+3. State the player outcome, smallest proof, non-goals, and evidence required.
+4. Load only the references triggered by the task.
+5. Confirm Definition of Ready: rules are clear, owners are known, risks are named, and acceptance can be tested.
+6. Implement one safe slice using project-native patterns and existing dependencies.
+7. Run the smallest relevant automated check plus runtime, device, package, or store checks when those claims are in scope.
+8. Confirm Definition of Done: intended path works, failure/reload paths are considered, affected contracts remain valid, and untested areas are named.
+9. Update handoff files and report changes, tests, risks, and the next safest task.
+
+## Reference Routing
+
+- New game, milestone, vertical slice, feature scope, combat, level, quest, tutorial, progression, balance, or major-studio review: load `references/production-design.md`.
+- Architecture, saves, networking, IAP, testing, CI, performance, thermal, build, export, security, privacy, or release: load `references/engineering-quality.md`.
+- F2P economy, currencies, drops, shops, ads, subscriptions, rewards, retention, telemetry, experiments, remote config, or live events: load `references/economy-liveops.md`.
+- UI, HUD, menus, shops, inventory, mobile layout, readability, touch, or release UI audit: load `references/ui-ux-audit.md`.
+- Godot implementation: also load `references/godot.md`.
+- Generated sprites, FX, props, maps, stages, tilemaps, or backgrounds: load `references/asset-routing.md` and use the relevant installed asset skill when available.
+- Repeated unresolved defects, context compaction, overnight work, or cross-chat continuation: load `references/handoff-debug.md`.
+- Minimal implementation discipline: load `references/minimal-workflow.md`.
+- Reusable briefs and reports: load `references/templates.md`.
+- Attribution, external research, licenses, or public publishing: load `references/source-boundary.md`.
+
+## Phase Gates
+
+- Prototype: one loop is playable; input, feedback, completion/failure, and debug visibility exist.
+- Vertical slice: representative gameplay, UI, audio, art, save/reload, performance, and content pipeline work together at target quality.
+- Production: content can be authored and validated repeatedly without fragile manual repair.
+- Alpha: all intended systems exist; progression can complete; known gaps are tracked.
+- Beta: content is substantially complete; focus shifts to defects, balance, performance, compatibility, accessibility, and store compliance.
+- Release: signed/package-ready artifact, versioning, restore/update path, telemetry/privacy declarations, rollback plan, and device evidence are verified.
+- Live ops: configuration is versioned and reversible; experiments have hypotheses and guardrails; economy and stability are monitored.
+
+Do not advance a phase because a document or source edit exists. Advance only when the gate has evidence.
+
+## Debug Stop Rule
+
+Before each bug edit, state the root-cause hypothesis and the smallest test that can disprove it. Run that test after the edit. If the same hypothesis fails twice, stop that route and update `DEBUG_HANDOFF.md`. Do not repeat failed fixes or begin a broad refactor while the root cause is unproven.
+
+## Long Project Handoff
+
+Keep `CODEX_HANDOFF.md` short and current: goal, phase/status, latest work, important files, exact verification, risks, and next safest task.
+
+End every substantial game-project response with:
+
+```text
+?漱?亦???
+- CODEX_HANDOFF.md ?臬撌脫?堆?
+- DEBUG_HANDOFF.md ?臬撌脫?堆?
+- ?祆活靽格瑼?嚗?
+- 皜祈岫蝯?嚗?
+- ?桀?憸券嚗?
+- 銝???摰隞餃?嚗?
+```
+
+If a handoff file was not updated, state why.
+
+## References
+
+- `references/roles.md`: ownership, decision rights, and cross-discipline handoffs
+- `references/workflows.md`: lifecycle and quality-gate workflows
+- `references/production-design.md`: vertical slice, mechanics, combat, levels, progression, onboarding, and content reviews
+- `references/engineering-quality.md`: architecture, saves, networking, testing, performance, CI, IAP, privacy, and release
+- `references/economy-liveops.md`: economy, monetization, telemetry, experiments, rollout, and live operations
+- `references/ui-ux-audit.md`: mandatory mobile UI/HUD quality audit
+- `references/godot.md`: Godot 4 engineering and verification guidance
+- `references/asset-routing.md`: sprite, map, chroma-key, and asset QA routing
+- `references/minimal-workflow.md`: smallest-safe-slice discipline
+- `references/handoff-debug.md`: continuity and repeated-bug protocols
+- `references/templates.md`: reusable production, QA, release, experiment, and handoff templates
+- `references/source-boundary.md`: authoritative sources, open-source options, licenses, and non-affiliation boundary
+
+## Source Note
+
+This skill synthesizes original Codex workflow guidance from user requirements, public professional references, official engine/platform documentation, and clearly attributed open-source projects. It does not vendor their code, assets, or full documentation. See `references/source-boundary.md` and `NOTICE.md`.
+
+hook: PreToolUse
+hook: PreToolUse Failed
+exec
+"C:\\windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'graft ask "Review Pachinko D20 launch physics mechanics acceptance upgrades fever rendering" --source' in C:\Users\Crimson\Projects\pachinko-d20
+ exited 1 in 597ms:
+graft : 因為這個系統上已停用指令碼執行，所以無法載入 C:\Users\Crimson\AppData\Local\hermes\node\graft.ps1 檔案。如需詳細資訊，請參閱 about_Execution_Polic
+ies，網址為 https:/go.microsoft.com/fwlink/?LinkID=135170。
+位於 線路:2 字元:1
++ graft ask "Review Pachinko D20 launch physics mechanics acceptance up ...
++ ~~~~~
+    + CategoryInfo          : SecurityError: (:) [], PSSecurityException
+    + FullyQualifiedErrorId : UnauthorizedAccess
+
+mcp: graft/graft_find_code started
+mcp: graft/graft_find_code (completed)
+hook: PreToolUse
+hook: PreToolUse
+hook: PreToolUse Failed
+hook: PreToolUse Failed
+exec
+"C:\\windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content SPEC.md; Get-Content research/visual-research.md; Get-ChildItem -Name; git status --short' in C:\Users\Crimson\Projects\pachinko-d20
+exec
+"C:\\windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content C:/Users/Crimson/.agents/skills/gamestudio/references/production-design.md; Get-Content C:/Users/Crimson/.agents/skills/gamestudio/references/ui-ux-audit.md' in C:\Users\Crimson\Projects\pachinko-d20
+ succeeded in 869ms:
+# Production And Game Design Review
+
+Load this reference for a new game, milestone, vertical slice, mechanic, combat system, level, quest, tutorial, progression change, balance pass, or major-studio review.
+
+## Contents
+
+- Decision frame
+- Vision and pillars
+- Core loop and vertical slice
+- Mechanics and combat
+- Levels, quests, progression, and onboarding
+- Content production and playtesting
+- Required review output
+
+## Decision Frame
+
+Start with five questions:
+
+1. What should the player feel, understand, and decide?
+2. What mechanic creates that experience?
+3. What repeatable dynamic should emerge after several minutes?
+4. What is the smallest playable proof?
+5. What evidence would cause the team to keep, change, or cut it?
+
+Use Mechanics-Dynamics-Aesthetics as a reasoning tool: design backward from the intended player experience, then verify the actual dynamics through play rather than assuming mechanics produce the intended result.
+
+Do not approve a feature because it sounds deep, supports lore, or matches a competitor. It must strengthen a game pillar, solve a player problem, or create measurable production value.
+
+## Vision And Pillars
+
+Define:
+
+- target player and play context
+- one-sentence player fantasy
+- core promise and primary emotion
+- three to five design pillars
+- anti-pillars: experiences the game must avoid
+- platform, session-length, input, content, and business constraints
+
+Every substantial feature must name the pillar it serves. If it serves none, cut or reshape it.
+
+Use original genre language. A request for a famous-studio style is a request for craft quality, not permission to copy protected expression.
+
+## Core Loop And Goal Horizons
+
+Map the loop as:
+
+```text
+Goal -> Decide -> Act -> Read feedback -> Earn/change state -> Choose next goal
+```
+
+Review three horizons:
+
+- immediate: the next useful decision in seconds
+- session: a meaningful objective completed this play session
+- long-term: visible mastery, collection, story, social, or progression aspiration
+
+Fail the loop when rewards arrive without decisions, decisions lack readable consequences, waiting replaces play without intention, or progress exists only as hidden numbers.
+
+## Vertical Slice Gate
+
+A vertical slice is representative quality, not a tiny prototype and not a large content dump. Require one end-to-end path containing:
+
+- representative input and core mechanic
+- one meaningful decision and one failure/recovery case
+- representative enemy, challenge, or puzzle
+- final-quality direction for UI, feedback, audio, and art
+- save/reload or session-resume behavior when the shipping game needs it
+- target-device performance evidence
+- one repeatable content-authoring path
+- a cut list and known risks
+
+Do not scale content until the slice proves the loop and the team can produce another unit predictably.
+
+## Mechanics Review
+
+For each mechanic, document:
+
+- player verb and target
+- preconditions, cost, timing, cooldown, and cancellation
+- success, partial success, failure, and recovery
+- readable feedback before, during, and after the action
+- interactions with other mechanics
+- dominant strategy and exploit risks
+- skill expression, accessibility options, and input alternatives
+- tunable data owner and verification method
+
+Prefer a small set of mechanics with combinatorial depth over many isolated buttons.
+
+## Combat Review
+
+Check this sequence:
+
+```text
+Intent -> Telegraph -> Decision window -> Action -> Contact -> Consequence -> Recovery -> Next decision
+```
+
+Require:
+
+- threats and targets readable before punishment
+- response time appropriate to platform, camera, input, and audience
+- hit, miss, block, heal, status, immunity, and death feedback distinguishable
+- recovery and interruption rules consistent
+- player choices with tradeoffs, not one mathematically dominant answer
+- enemies that ask different questions rather than only adding health/damage
+- difficulty that changes decisions or execution, not only stat inflation
+- combat log/debug evidence separated from player-facing clarity
+
+For bosses, test learnability, phase readability, checkpoint cost, failure explanation, build viability, accessibility, and repeated-run fatigue.
+
+## Level And Quest Review
+
+Use a teach-test-twist-mastery rhythm when appropriate:
+
+1. Teach one idea safely.
+2. Test it with clear stakes.
+3. Combine or twist it.
+4. Let the player demonstrate mastery.
+
+Check:
+
+- landmarks, routes, goals, hazards, and interactables are readable
+- critical path and optional rewards are distinguishable
+- backtracking and dead time have purpose
+- checkpoints respect expected failure frequency
+- soft locks, missed triggers, disconnects, reloads, and sequence breaks recover safely
+- objectives update from authoritative state and cannot silently desynchronize
+- quest text, world state, reward grant, and save state agree
+
+## Progression And Rewards
+
+Review:
+
+- visible growth in capability, choice, expression, or access
+- short, medium, and long reward horizons
+- meaningful choices with understandable comparison
+- pacing after failure, absence, return, or late entry
+- upgrade reversibility or protection from irreversible traps
+- duplicate, overflow, full-inventory, and maximum-level behavior
+- reward source, destination, grant idempotency, and save compatibility
+
+Avoid progression that only increases numbers while encounters and decisions remain unchanged.
+
+## Onboarding
+
+Teach by asking the player to act, then verify the action before advancing. Introduce one new concept at a time, delay nonessential menus, and keep help replayable.
+
+Review the first 30 seconds, first session, first loss, first upgrade, first return session, and first purchase-facing moment. Never use forced friction to teach where clear feedback would work.
+
+## Difficulty And Accessibility
+
+Treat difficulty as the relationship between player ability and game barriers. Consider independent assists for timing, input complexity, information, navigation, damage, resource pressure, motion, and sensory cues instead of a single opaque easy/hard multiplier.
+
+Never remove the core fantasy when adding assists. Communicate what an option changes and allow players to revise it.
+
+## Content Production
+
+Before approving content scale, estimate:
+
+- authored units and variants
+- dependencies across design, writing, art, audio, engineering, localization, and QA
+- time to create, review, integrate, and repair one unit
+- reusable rules versus handcrafted exceptions
+- validation and preview tools already available
+- memory, package, streaming, and localization cost
+- cut order if capacity falls
+
+Prefer data validation and reusable encounter grammar over undocumented manual steps. Do not build a custom editor until repeated authoring pain is measured.
+
+## Playtest Loop
+
+Use observation before explanation:
+
+1. Define the question and target player.
+2. Capture build/version, device, settings, and test path.
+3. Observe behavior, confusion, recovery, and completion without coaching.
+4. Separate defects, usability failures, balance problems, and preference.
+5. Prioritize repeated player harm over isolated suggestions.
+6. Change one coherent variable set and retest.
+
+Do not treat developer play, screenshots, or anecdotal praise as retention evidence.
+
+## Required Review Output
+
+Report:
+
+- player fantasy and intended emotion
+- loop and decision quality
+- top three strengths supported by evidence
+- top three player risks
+- production/content cost risk
+- accessibility and onboarding risk
+- `KEEP`, `CHANGE`, `CUT`, or `TEST` decisions
+- smallest next playable proof
+- acceptance criteria and test plan
+
+Rate each gate `PASS`, `WARN`, `FAIL`, or `UNVERIFIED`. Do not hide an unverified area behind an average score.
+# Mobile Game UI/UX Quality Gate
+
+Use this reference as a senior mobile game UI/UX designer with extensive F2P RPG, idle game, MMORPG, and roguelike experience. Optimize for comprehension, touch reliability, retention, accessibility, and commercial trust before decoration.
+
+## Mandatory Triggers
+
+Load this reference before any of the following:
+
+- design, modification, or review of UI, HUD, menus, shops, or inventories
+- any phone or tablet interface work
+- player feedback about small text, clutter, or hard-to-tap controls
+- a new feature that adds screen information
+- game release or update preparation
+
+Do not approve or implement a new UI surface before completing the readability gate. New features must not increase permanent battle-screen information. If they would, first propose consolidation, contextual reveal, folding, replacement, or a separate detail view.
+
+## Audit Order
+
+### 1. Typography and Readability
+
+Treat this as the highest-priority gate.
+
+Check:
+
+- effective size on a six-inch phone, not only the desktop editor preview
+- readable body, labels, values, descriptions, and combat messages
+- dense Chinese/English mixing and CJK line breaking
+- outline, shadow, or backing plate strength on busy backgrounds
+- line spacing, paragraph width, truncation, and overflow
+- Chinese, English, Japanese, and Korean at realistic longest-string lengths
+
+Use 16sp-equivalent body text and 18sp-equivalent primary actions as starting points, not universal constants. Avoid persistent combat fine print below 14sp-equivalent. Validate the rendered physical result. Do not fix overflow by shrinking text; reflow, wrap, shorten, scroll, paginate, or change the layout.
+
+Report:
+
+```text
+??????
+?航??改?2/5
+
+??嚗?
+- HP 摮???
+- ??質牧??梯?
+- ?閮憭芸???
+
+撱箄降嚗?
+- 摮?蝝?+25%嚗?隞亙祕璈?霅?
+- 敹???? 2px 蝑?????撠?摨
+- 憓?銵?銝阡??嗅??＊蝷箇?閮
+```
+
+### 2. HUD Information Load
+
+For every visible item, ask:
+
+- Is it needed during combat?
+- Is it duplicated elsewhere?
+- Does it require permanent visibility?
+- Can it be folded, faded, made contextual, or moved to a detail view?
+
+Prefer a combat HUD centered on player HP, boss or target HP, immediate skills/actions, and at most one key resource or reward. Fold secondary currencies, pet details, buffs, FPS, time, wave details, and progression breakdowns unless the genre makes one of them immediately actionable.
+
+Reject a new feature if it adds permanent HUD information without a replacement or hiding plan.
+
+### 3. Visual Hierarchy
+
+Name what the player sees first, second, third, and fourth. Rate each focus with stars.
+
+Example:
+
+```text
+??????Boss / current threat
+??????Player state
+??????Skills
+??????Mission progress
+```
+
+Fail the hierarchy if the first impression is a row of numbers, currencies, debug values, or equally loud panels. A battle screen should have no more than three primary visual focuses.
+
+### 4. Touch Controls
+
+Check:
+
+- targets smaller than roughly 48dp on Android or 44pt on iOS
+- spacing between adjacent destructive or high-frequency controls
+- accidental-tap risk and one-handed thumb reach
+- safe-area, gesture-bar, camera cutout, and device-edge conflicts
+- pressed, disabled, selected, cooldown, loading, and error states
+
+Do not judge touch safety from a mouse-only desktop pass.
+
+### 5. Color and Contrast
+
+Check:
+
+- text and icon contrast against their actual gameplay background
+- color-only communication without shape, icon, label, or pattern backup
+- more than six simultaneous emphasis colors
+- rarity, danger, success, selection, and disabled colors that conflict
+
+Use 4.5:1 contrast for normal text and 3:1 for large text as practical accessibility targets. When stylized art prevents this, use an outline, shadow, scrim, or backing plate and verify on-device.
+
+### 6. First-Time Experience
+
+Simulate the first 0-30 seconds without relying on developer knowledge. Report whether a new player knows:
+
+- how to perform the primary action or attack
+- the immediate goal
+- how or when progression/upgrades happen
+- where idle/auto-play controls are, when relevant
+- where the shop or inventory is, when relevant
+- what feedback confirms success or failure
+
+Mark each item with `?, `?訢, or `? and name the smallest correction.
+
+### 7. Retention Risk
+
+Answer:
+
+```text
+30 蝘??臬?喟匱蝥?
+潃?????2/5
+
+??嚗?
+- ...
+```
+
+Assess clarity of goal, immediacy of feedback, visible progress, reward anticipation, interruption cost, and cognitive load. Treat this as a heuristic product review, not measured retention data.
+
+### 8. Google Play Review Risk
+
+Estimate the chance that UI/UX issues trigger complaints such as:
+
+- ??憭芸???
+- ??Ｗ云鈭?
+- ?銝????
+- ?I 敺??嫘?
+- ?????????
+
+Output a 0-100% estimated risk with evidence. Label it as an estimate, not an actual store-rating prediction.
+
+### 9. Godot UI Inspection
+
+When the project uses Godot, inspect the relevant scenes, scripts, and themes:
+
+- `Control` anchors, offsets, layout direction, focus neighbors, and mouse filters
+- `MarginContainer` padding and safe-area responsibility
+- `VBoxContainer` and `HBoxContainer` separation, wrapping, alignment, and size flags
+- parent `Container` ownership versus conflicting manual position/size writes
+- `custom_minimum_size`, content-driven sizing, clipping, and scroll ownership
+- shared `Theme`, font sizes, font fallback, constants, colors, and excessive per-node overrides
+- stretch mode, viewport size, aspect behavior, localization expansion, and notches
+
+Prefer shared theme values and container-driven layout when the project already uses them. Do not perform a broad scene-tree refactor just to satisfy style preferences. Preserve gameplay behavior, signals, save compatibility, billing, and progression contracts.
+
+### 10. Verification Matrix
+
+Verify at minimum:
+
+- 720x1280
+- 1080x2400
+- one low-resolution or small-screen profile
+- safe areas, camera cutouts, and gesture/navigation bars
+- Chinese, English, Japanese, and Korean overflow where those locales are supported
+- a six-inch physical device or equivalent physical-size preview
+
+Capture screenshots or comparable visual evidence when tools allow. State any matrix row that was not tested.
+
+## Required Audit Report
+
+Always report issues before praise. Use concrete screen/node evidence when available. Keep priority tied to player harm:
+
+- `P0`: blocks reading, primary action, progression, purchase comprehension, or safe interaction
+- `P1`: major clutter, hierarchy, spacing, localization, or onboarding failure
+- `P2`: touch comfort, consistency, and accessibility improvements
+- `P3`: color and secondary visual polish
+- `P4`: optional animation and delight after all higher priorities pass
+
+End every UI/UX audit with this structure:
+
+```text
+==========
+
+UI Score
+
+Readable
+8/10
+
+UX
+7/10
+
+Accessibility
+6/10
+
+Commercial
+9/10
+
+Retention
+8/10
+
+Google Play Risk
+4/10
+
+==========
+
+Priority
+
+P0
+靽格迤摮?
+
+P1
+?渡? HUD
+
+P2
+?曉之??
+
+P3
+?孵?憿
+
+P4
+?啣??
+```
+
+Use `Google Play Risk` as severity, where `10/10` is highest risk. Do not assign high scores without tested evidence. If the audit is based only on screenshots, say which runtime interactions remain unverified.
+
+ succeeded in 960ms:
+# Pachinko D20 ??Prototype Spec (v0)
+
+PROTOTYPE ??throwaway. Question: does throwing D20s into a pachinko field with
+pocket bonuses + Fever feel exciting enough to anchor an incremental loop?
+
+## Deliverable
+ONE self-contained `index.html` (inline CSS + JS, no external assets, no
+build step). HTML5 Canvas 2D for the board, HTML/CSS for the HUD.
+Visual target: `research/visual-research.md` ??follow its palette tokens,
+D20 rendering recipe, HUD 3-zone layout, and juice timings.
+
+## Core loop
+1. Player clicks DROP (or auto-drop when unlocked) ??a D20 launches up the
+   left launch channel, arcs over the top crown, and falls through the pin field.
+2. Dice bounce off brass pins (circle-vs-circle collision, restitution ~0.5,
+   light random jitter so paths vary). Gravity ~1400 px/s簡. Max ~25 active dice.
+3. Each die settles into ONE of the pockets at the bottom/center ??payout,
+   popup, die despawns. Payout = `baseValue ? dieFace ? globalMultiplier`.
+
+## Board anatomy (top?ottom, per research doc)
+- Left curved launch channel + top crown of pins.
+- Asymmetric brass pin arcs (NOT a uniform grid) ??hand-tuned arrays of
+  {x,y} in board-space, ~120??80 pins.
+- Center: 3-reel slot bay above the **heso** pocket (cyan cup between two
+  gatekeeper pins).
+- Mid-lower left/right **tulip gates** (start closed, bloom open for 8s
+  after any reel hit or Nat 1).
+- Lower center **attacker shutter** (sealed normally; springs open during
+  Fever with gold glow).
+- Bottom out lane with two lit side slots: left `?0.5`, right `?2` consolation.
+
+## Dice
+- Rolled value 1??0 assigned at launch (Math.random), displayed on the die's
+  center triangle; numeral damped upright (簣22簞) in flight; on pocket landing
+  snap upright + scale pop 1.25? then payout popup showing the face value.
+- **Nat 20**: 80ms hit-stop, prismatic starburst, `CRIT 20!` banner, payout
+  ?5, +25% Fever gauge.
+- **Nat 1**: crimson glitch shudder, `NAT 1` label, payout ?0 but +15% to a
+  **Pity meter**; full Pity meter auto-blooms both tulips for 10s and resets.
+
+## Reels & Fever
+- Landing in the **heso** spins the 3 reels (fast scroll, sequential lock
+  L??, ~1.5s total). Any matching pair = +50% gauge bump & small bonus;
+  triple (e.g. 7-7-7) = **FEVER for 20s**.
+- **Fever**: board tint ??crimson/gold, perimeter LED chase, attacker shutter
+  opens (dice falling into it pay ?10 and re-trigger a mini gauge bump),
+  auto-drop rate ?4, global multiplier ?2, big win counter center-screen.
+  Gauge also fills slowly from every pocket payout (heso +8%, tulip +5%,
+  out +1%); at 100% gauge ??Fever.
+
+## Incremental layer
+- Currency: coins, `tabular-nums`, K/M/B suffixes. `/sec` readout (rolling
+  5s average).
+- Right rail upgrade cards (DICE tab only for v0), each with `?1/?10/MAX`
+  bulk pills:
+  1. **Base Value** ??+1 base (cost ?1.6 growth)
+  2. **Auto-Drop Rate** ??+0.2 drops/s (cost ?1.8, starts at 0 = manual only)
+  3. **Global Multiplier** ??+10% (cost ?2.2)
+  4. **Dice Cap** ??+2 active dice (cost ?2.5, start cap 8)
+- Affordable = emerald button; unaffordable = muted crimson. Left rail:
+  multiplier chip, live roll log (last 5), AUTO-DROP toggle.
+
+## HUD layout (per research doc 禮4)
+Top header: game emblem 繚 big coin counter + green `/sec` 繚 Fever gauge bar
+(magenta?old) 繚 dice cap pill. Left ~20%: telemetry rail. Center: canvas.
+Right ~30%: upgrade rail. Desktop-first, min 1280px.
+
+## Juice (cheap, pooled)
+- Pin hit: white flash 70ms + expanding ripple ring.
+- Floating payout popups: pooled ??0, ease-out drift, scale punch.
+- Particles: pooled ??60, diamond sparks on pocket intake.
+- Layered-stroke fake neon bloom (no per-object shadowBlur).
+- Static board layer pre-rendered to offscreen canvas, blitted per frame.
+- 60fps: fixed-timestep physics (120Hz sub-steps), rAF render.
+
+## Explicit cuts (v0)
+No prestige/ascend, no offline earnings, no save/load, no audio, no mobile
+layout, no settings menu, no accessibility toggles (note them as TODO).
+
+## Acceptance checks
+- Page loads with zero console errors; dice drop, bounce, land, pay out.
+- Heso spin ??reel animation ??match ??Fever triggers and visibly transforms
+  the board; attacker intake pays ?10.
+- All 4 upgrades purchasable, costs scale, bulk pills work, /sec updates.
+- Nat 20 and Nat 1 produce their distinct feedback.
+- 60fps with 8+ active dice and Fever running.
+# Pachinko D20 ??Visual Research & Art Direction
+
+**Concept:** Incremental/idle web game where faceted 20-sided dice (D20s) launch through a neon Japanese pachinko cabinet instead of steel marbles, triggering slot reels, winged gates, and explosive Fever cascades.
+**Target Renderer:** 100% procedural HTML5 Canvas 2D + CSS UI ??**zero external bitmap/sprite assets**.
+**Visual Pillar:** *Neo-Parlor Brass & Neon* ??deep lacquered midnight-indigo playfield, specular antique brass hardware, razor-sharp geometric arcade neon, and high-contrast polyhedral dice.
+
+---
+
+## Reference Image Index
+
+| File | Aspect | Purpose |
+| :--- | :--- | :--- |
+| [ref-machine-front.png](./ref-machine-front.png) | 3:4 | Full orthographic cabinet anatomy: launch channel, *kugi* arcs, *fusha*, *heso*, *tulips*, closed *attacker*, out lane. |
+| [ref-tension-state.png](./ref-tension-state.png) | 3:4 | *Reach / Chance* anticipation state: dimmed board, crimson-amber spotlights, locked `20 \| 20` reels + blurred 3rd reel. |
+| [ref-fever-moment.png](./ref-fever-moment.png) | 3:4 | *Ooatari / Fever* climax: gold-crimson flood, strobe LED frame, open *attacker* shutter, multi-D20 cascade, `+12.4M ?20`. |
+| [ref-d20-styles.png](./ref-d20-styles.png) | 16:9 | D20 material ladder (`GEM`, `METAL`, `OPAQUE`) plus `NAT 20` (prismatic burst) and `NAT 1` (cracked crimson glitch) states. |
+| [ref-hud.png](./ref-hud.png) | 16:9 | Desktop 3-zone idle HUD: top currency/Fever header, left telemetry/Ascend rail, center board, right tabbed upgrade rail. |
+| [ref-procedural-style.png](./ref-procedural-style.png) | 16:9 | Pure Canvas 2D vector target: stacked-circle brass pins with hit ripples, bezier neon rails, flat-shaded wireframe D20s. |
+
+---
+
+## 1. Pachinko Machine Anatomy
+
+### Why It Reads as *Pachinko* (Not Plinko or Peg Solitaire)
+- **Arched Parlor Silhouette + Left Launch Channel (*Uchi-dashi*):** A rounded-top brass/neon glass frame with a dedicated curved side rail that shoots dice *up* the left rim and across the arch before dropping into the pin crown. Rectangular drop-boards read as Plinko; the curved left-to-top guide channel screams Japanese pachinko.
+- **Asymmetric Flowing Pin Arcs (*Kugi*):** Real pachinko pins form dense curved streams, shoulder cascades (*yoroi*), and narrow funnel corridors around mechanisms ??**never** a uniform equilateral triangle grid.
+- **Center-Stage Prize Mechanism:** Instead of putting all drama at the bottom row of buckets, pachinko anchors the focal hierarchy right in the **center** of the board (LCD reel bay + guarded *heso* + mechanical gimmicks + lower *attacker* shutter).
+
+### Playfield Zones (Top to Bottom ??see [ref-machine-front.png](./ref-machine-front.png))
+1. **Top Crown (*Tenkugi*) & Bumper Stopper:** Dense staggered brass nails at 11-to-1 o'clock plus a hard top-right rubber/metallic return bumper so launched dice scatter unpredictably left or right around the central screen.
+2. **Shoulder Lanes (*Yoroi*) & Windmills (*Fusha*):** Paired diagonal nail cascades on the left and right flanks steering dice past 2?? small translucent mechanical pinwheel spinners (*fusha*) that visibly rotate on impact and deflect dice either toward the center or out toward side tulips.
+3. **Central *Yakumono* & Reel Bay:** Octagonal metallic mechanical bezel framing 3 vertical arcade reels (`7 7 7` or `20 20 20`) with a 4-pip **Hory贖 (spin-queue)** orb bar seated along its lower lip. The bezel clamps inward during *Reach* and deploys golden wings during *Fever*.
+4. **Center Start Pocket (*Heso* ??"Navel"):** Glowing cyan cup centered directly beneath the *hory贖* bar, guarded by two tight guide pins ("gatekeepers"). Landing a D20 here triggers a reel spin and pays a scaled roll bonus.
+5. **Flanking Winged Tulip Gates (*Ch贖rippu*):** Mid-lower left and right mechanical pockets with brass hinges and neon-magenta petals.
+   - *Closed state:* Narrow aperture catching stray shoulder dice.
+   - *Bloomed state:* Petals hinge wide outward (`+40簞`) into generous bonus funnels after a reel hit, tulip trigger, or Fever start.
+6. **Lower Jackpot Shutter (*Attacker*):** Wide horizontal vault trapdoor below the *heso*, marked with subtle gold-and-black hazard chevrons while sealed. During Fever, the shutter hinges/slides wide open with a blinding molten-gold interior and downward intake arrow to swallow massive D20 cascades.
+7. **Out Lane (*Auto-ana*) & Side Multiplier Slots:** Recessed dark bottom drain flanked by lit cyan/gold side consolation pockets (`?0.5` / `?2`) so missed dice resolve crisply while preserving clear high-value vs. low-value spatial hierarchy.
+
+---
+
+## 2. The Pachinko Fever / Bonus Visual Language
+
+Modern Japanese pachinko orchestrates emotional spikes through **four escalating theatrical states** ??all cheaply reproducible in 2D Canvas.
+
+### The Expectation Color Ladder (*Shinraido* Scale)
+Universal in real parlors; reuse across *hory贖* queue orbs, tension beams, pin highlights, and D20 roll tiers so players learn one unified visual language:
+1. **White** (`#F4F7FF`) ??Baseline / normal roll (2??).
+2. **Cyan-Blue** (`#22D3EE`) ??Warmup / low chance (10??4).
+3. **Emerald Green** (`#22C55E`) ??Active *Chance* state (15??7).
+4. **Crimson Red** (`#FF2A4B`) ??*Geki-Atsu* ("Super Hot") high tension (18??9, 2-of-3 reel lock).
+5. **Molten Gold** (`#FFD026`) ??Jackpot / Fever trigger.
+6. **Prismatic Rainbow** (`#FF2E93 ??#FFD026 ??#22E5FF`) ??Guaranteed *Ooatari* / Natural 20.
+
+### State-by-State Spectacle (Browser-Friendly Recipes)
+- **State A ??Baseline Flow ([ref-machine-front.png](./ref-machine-front.png)):** Cool midnight-indigo playfield (`#0B0F1E`), warm brass pin glints, cyan launch rail, calm reel idle. Keeps eye strain low during long idle sessions so Fever hits like a thunderbolt.
+- **State B ??*Reach / Chance* Tension ([ref-tension-state.png](./ref-tension-state.png)):** Triggered when two reels lock matching digits (`20 | 20 | [blur]`) or a high-roll D20 hovers near the *heso*.
+  - Dim outer pin field via a `65%` dark radial vignette.
+  - Sweep diagonal crimson/amber light beams and chevron arrows inward toward the reels.
+  - Clamp *yakumono* reticle brackets inward; pulse *hory贖* orbs red/gold; flash `CHANCE!!` banner.
+  - Vertically stretch/motion-blur the spinning 3rd reel with spark emitters along its frame; optional `0.35?` slow-mo beat (`350ms`) on a decisive die.
+- **State C ??*Ooatari* Impact Climax (0??00ms):**
+  - `60ms` full-board white additive flash (`alpha 0.85 ??0`), `80ms` hit-stop freeze, crisp `6px` decaying camera shake.
+  - *Yakumono* golden wings snap open; *Attacker* shutter springs wide open with glowing downward chevron; Tulips bloom simultaneously.
+- **State D ??*Kakuhen / Fever* Cascade ([ref-fever-moment.png](./ref-fever-moment.png)):**
+  - **Global Palette Shift:** Board tint flips from cool midnight-indigo to deep crimson-burgundy (`#2A0810`) flooded by rotating additive gold/white starburst rays behind the `FEVER / 777` display.
+  - **Cabinet Strobe:** Perimeter brass frame runs chasing warm-white/crimson LED marquee bulbs (`16Hz` chase).
+  - **Rapid Cascade:** Auto-launcher rate multiplies (`3????`), spawning golden and prismatic D20s with thick tapered comet trails.
+  - **Exploding Win Counter:** Centered oversized gold-extruded running total (`+12.4M`) + fiery multiplier badge (`?20`) that punches up in scale (`1.0 ??1.18 ??1.0`) on every *attacker* intake.
+
+---
+
+## 3. D20 Visual Identity
+
+### Making a Bouncing D20 Read Instantly (Not a Marble)
+- **Silhouette First:** Never draw a circle with a number inside. Render a sharp **hexagonal outer silhouette** containing an **inverted central equilateral triangle** and 6?? radiating edge facets (`ref-procedural-style.png`). Even at `24??2px` diameter, angular silhouette edges telegraph "polyhedral die" at 60fps.
+- **Mid-Flight Number Readability:**
+  - Keep **only the center primary triangular face** numbered (never cram unreadable tiny numbers onto peripheral side facets at gameplay scale).
+  - Rotate the polyhedron mesh with physics angular velocity, but **damp/upright-bias the numeral** (`clamp(angle, -22簞, +22簞)`) during fast bounces so the eye can track faces effortlessly.
+  - On high-impulse pin collisions, briefly step/cycle the displayed numeral (`1??0`) with a 1-frame specular flash to sell real physical tumbling.
+- **Landing Face Resolution:**
+  - Upon entering any pocket (*heso*, *tulip*, *attacker*, or bottom slot), **snap-lock the final rolled value** cleanly upright (`0簞`), pop the die scale (`1.25?`) for `120ms`, and emit the value directly into the payout popup (e.g., die shows `18` ??`+18K` / `?18`).
+
+### Material Tiers & Progression Ladder ([ref-d20-styles.png](./ref-d20-styles.png))
+| Tier | Material | Visual Recipe (Procedural 2D) | Best Role |
+| :--- | :--- | :--- | :--- |
+| **Tier 1** | **Classic Opaque** | Warm ivory-cream facets (`#F5E6C8`), crisp dark-brown wireframe (`#1A1412`), deep crimson numeral (`#8B0E24`). | Starter die ??maximum figure-ground contrast at small sizes. |
+| **Tier 2** | **Brushed Metal** | Satin gunmetal facets (`#2E3440`), beveled antique-gold edges (`#E5B44B`), glowing cyan laser-etched numeral (`#22E5FF`). | Mid-game upgrade ??matches pachinko cabinet brass hardware. |
+| **Tier 3** | **Translucent Gem** | Emerald-to-cyan radial core glow (`#06B6D4 ??#10B981`), bright white-mint specular edge facets, gold-inked numeral (`#FBBF24`). | High-tier / elemental multiplier dice. |
+| **Special** | **Prismatic Gold** | Animated HSL pearlescent gradient facets + white starburst rim + gold numeral. | Fever cascade & Prestige / Nat-20 state. |
+
+### Nat-20 & Nat-1 Special Treatments
+- **Natural 20 (`NAT 20`):** Instant `80ms` hit-stop, rotating golden starburst spikes behind die, prismatic rainbow-gold facet shift, rising `CRIT 20!` banner, maximum Fever gauge boost, and guaranteed *hory贖* gold/rainbow orb upgrade.
+- **Natural 1 (`NAT 1`):** Jagged dark-crimson fracture lines overlaid on facets, smoky violet-crimson micro-particles, brief horizontal glitch jitter (`簣3px` for `140ms`), and bold `NAT 1` label. **Idle-Game Twist:** Have Nat 1 charge a *"Cursed Pity"* / *"Chaos Reroll"* meter or pop open a Tulip gate so rolling a 1 still produces juicy visual feedback and progress rather than dead frustration.
+
+### Motion Trails & Impact Feedback ([ref-procedural-style.png](./ref-procedural-style.png))
+- **Velocity Ribbon:** Store the last 6?? positions per die; stroke a tapered translucent polygon fading from `0.45` to `0` alpha, tinted by die tier (cyan/gold/magenta/rainbow).
+- **Pin Strike Echo:** Struck brass pins flash bright cream-white for `70ms` and emit 1?? thin expanding concentric ring ripples (`radius 6px ??22px`, `220ms`) plus 2?? tiny diamond sparks.
+
+---
+
+## 4. Incremental / Idle Game UI Conventions
+
+### Desktop 3-Zone Architecture ([ref-hud.png](./ref-hud.png))
+Synthesizing layout patterns from *Cookie Clicker* (persistent side store + focal toy), *Idle Miner Tycoon* (top currency dashboard + clear affordability states), and *Pachinkremental* (active ball cap + board-first framing):
+- **Top Dashboard Header (`~64px` height, full width):**
+  - Left: Compact game emblem (`PACHINKO D20`).
+  - Left-Center Focal Anchor: Oversized primary currency counter (`148.6M`) with bright emerald velocity readout directly underneath (`+2.45M / sec`).
+  - Right Cluster: Secondary Prestige Gems pill (`320`), **Active Dice Cap** pill (`D20: 18/25` ??critical for pachinko idle clarity), and horizontal gradient **FEVER Gauge** bar (`magenta ??gold`).
+- **Left Narrow Telemetry Column (`~22%` width):**
+  - Active global multiplier chip (`?12.5`) + compact *Fever/Chance* status indicator.
+  - **Live Roll Log:** 4?? compact pill badges showing recent landings (highlighting `NAT 20!` in gold-magenta trim, standard rolls in muted slate-cyan).
+  - Bottom Controls: Tactile `AUTO-DROP [ON/OFF]` toggle switch + always-visible **Prestige Teaser Card** (`ASCEND 繚 +14 Gems`) so long-term progression is perpetually visible without clutter.
+- **Center Stage (`~44%` width):** Full-height pachinko cabinet canvas with generous dark breathing room so Fever rays and screen shake never clip HUD text.
+- **Right Persistent Upgrade Rail (`~34%` width):**
+  - Top category tabs: `DICE` | `BOARD` | `AUTO` | `PRESTIGE` (keeps card list scannable, 5?? visible without scroll overload).
+  - Bulk-buy selector pills: `?1` | `?10` | `MAX`.
+  - **Upgrade Cards:** Consistent 3-column internal grid ??`[Geometric Icon + Lv.XX Badge]` | `[Title + Single-Line Stat Delta (e.g., +15% Base)]` | `[Right-Aligned Cost Button]`.
+    - *Affordable:* High-saturation emerald green fill (`#10B981`) with crisp dark-ink cost numeral and subtle hover glow.
+    - *Unaffordable:* Muted dark slate-crimson (`#3A1F2B`) with dimmed text and optional subtle bottom progress hairline showing `%` to affordability.
+
+### Numbers, Popups, Prestige & Offline Patterns
+- **Number Formatting:** Strictly `tabular-nums` (prevents horizontal jitter on every tick). Use short suffixes (`K`, `M`, `B`, `T`, `Qa`, `Qi`, `Sx`) with 1?? decimal places; offer Scientific (`1.48e8`) as a settings toggle.
+- **Floating Multiplier Text:** Pool at most `25??0` active labels on canvas; upward ease-out drift (`42px` over `650ms`) with initial scale punch (`0.7 ??1.15 ??1.0`). Color hierarchy: white (`base payout`) ??cyan (`pin/slot bonus`) ??emerald (`tulip/heso`) ??gold/prismatic (`CRIT 20!` / `?20`). Auto-coalesce small popups during Fever or include a **VFX / Text Density** toggle (`Full / Clean / Minimal`) for late-game framerate protection.
+- **Prestige / Ascension Screen:** Triggered from the left-rail teaser card. Overlay contrasts *"Current Run Rate"* vs. *"Permanent Cabinet Bonus after Reset"* (`+X% Base Value / New Die Tier / Extra Tulip`), displays a clean node grid/constellation of permanent cabinet upgrades, and requires one deliberate confirmation click ("RE-FORGE CABINET").
+- **Offline Earnings Modal:** On return after `??2 min` away, pause briefly to present a clean dark-glass **Session Summary**: time elapsed (capped at e.g. `12h`), offline efficiency badge (`75% Auto-Drop Rate`), itemized tally (`4,820 Dice Dropped` 繚 `241 Nat 20s` 繚 `+84.2M Coins`), and a single prominent emerald `COLLECT` button (optional fun web-prototype perk: *"Collect + Instant Mini-Fever!"* when away `> 1h`).
+
+---
+
+## 5. Procedural Canvas Palette, Typography & Animation Spec
+
+### Master Color Tokens
+| Role | Token | Hex | Procedural Usage |
+| :--- | :--- | :--- | :--- |
+| **Shell / HUD BG** | `--bg-shell` | `#080B16` | Viewport backdrop behind cabinet & panels |
+| **Board Lacquer** | `--bg-board` | `#0B0F1E` | Radial gradient center (`#141C38`) ??rim (`#080B16`) |
+| **HUD Panel** | `--bg-panel` | `#0E152B` | Semi-opaque card surface with `1px` `#1E2C54` border |
+| **Brass Pin Base** | `--brass-mid` | `#E5B44B` | Radial pin fill; rim `#5C3B0B`, specular dot `#FFF4C2` |
+| **Primary Neon** | `--neon-cyan` | `#22E5FF` | Launch rail, *heso* pocket, metal die ink, tab indicator |
+| **Accent Neon** | `--neon-magenta` | `#FF2E93` | Winged tulip petals, Fever bar start, combo highlights |
+| **Tension Crimson** | `--tension-red` | `#FF2A4B` | *Reach* spotlights, `CHANCE!!`, *geki-atsu* orbs, Nat 1 |
+| **Fever Gold** | `--fever-gold` | `#FFD026` | Jackpot rays, *attacker* glow, `FEVER`, `NAT 20` |
+| **Fever Backdrop** | `--bg-fever` | `#2A0810` | Board tint blend during *Ooatari / Kakuhen* |
+| **Affordable Green** | `--ui-buy` | `#10B981` | Buyable upgrade button, `/sec` income velocity |
+| **Locked Crimson** | `--ui-locked` | `#3B1E2A` | Unaffordable button fill (text `#A66D80`) |
+
+### Typography (Zero Custom Asset Dependencies)
+- **Display / Arcade Banners (`FEVER`, `CHANCE!!`, `CRIT 20!`):** Heavy geometric condensed sans ??`'Chakra Petch'`, `'Orbitron'`, or system fallback `'Bahnschrift', 'Impact', sans-serif` (bold `800`, subtle `2px` dark outline + colored outer glow on canvas).
+- **Currency & Live Counters:** `'JetBrains Mono'`, `'Space Grotesk'`, or `'Consolas', 'Segoe UI', monospace` with CSS `font-variant-numeric: tabular-nums;` mandatory on every ticking number.
+- **UI Labels & Upgrade Cards:** `'Inter'`, `'Segoe UI'`, `system-ui, sans-serif` ??bold uppercase `11??3px` titles (`letter-spacing: 0.04em`), `11px` muted `#8B9CC0` stat deltas.
+
+### Procedural Canvas 2D Rendering Recipes (60fps, Zero External Assets)
+- **Static Layer Caching:** Pre-render the cabinet outer brass frame, curved launch channel, background concentric arch guide lines, and recessed drain onto an offscreen static `<canvas>` on resize. Blit in 1 `drawImage` call per frame.
+- **Brass Pins (*Kugi*):** Pre-stamp one `24?24` offscreen pin sprite (3 stacked circles: `#5C3B0B` outer ring ??`#E5B44B` radial body ??`#FFF4C2` off-center specular glint at `-25%, -25%`). Only dynamically draw additive white hit flashes and ripple rings for actively struck pins (`< 15` per frame).
+- **Neon Splines & Glow Without Frame Drops:** Avoid heavy per-object `ctx.shadowBlur` on dozens of dice/pins. Simulate bloom cheaply using **2?? layered strokes** with `globalCompositeOperation = 'lighter'` (wide `10px` at `0.15` alpha ??mid `5px` at `0.35` alpha ??crisp `2px` white-tinted core).
+- **Procedural D20 Mesh:** Define 6 outer hexagon vertices + 3 inner equilateral triangle vertices in normalized space (`r = 1.0`). Rotate vertices by `庛`, shade the 6 outer wedge triangles using simple dot-product lighting against a fixed top-left light vector `(-0.6, -0.8)`, stroke clean `1.25px` bevel edges, and draw the clamped upright numeral centered in the core triangle.
+- **Mechanical Parts (*Fusha*, *Tulips*, *Attacker*):** Pure vector polygons driven by critically-damped springs (`k`, `damping`) ??tulip petals pivot around base pins, *attacker* door scales vertically/hinges with glowing gold trapezoid interior, *fusha* blades spin from angular impulse on die collision.
+
+### Animation, Juice & Readability Principles
+- **Contrast Budget:** Reserve pure white (`#FFFFFF`) and high-alpha additive bloom strictly for **active gameplay events** (die specular cores, pin hit flashes, active pockets, *Reach*/*Fever* triggers). Keep static chrome and panels below `45%` luminance.
+- **Micro-Timing Curves:**
+  - *Pin hit:* `0ms` snap flash ??`70ms` decay; `220ms` ripple expansion (`easeOutCubic`).
+  - *Pocket catch:* `120ms` overshoot spring (`1.0 ??1.28 ??1.0`), `80ms` hit-stop exclusively for *Heso* / `NAT 20` / *Ooatari* (never stall ordinary pin bounces).
+  - *Reels:* Fast vertical strip scroll (`1200px/s`), sequential left ??center ??right lock with `140ms` overshoot bounce; extend 3rd reel spin `+1.4s` during *Reach* tension.
+- **Performance & Accessibility Safeguards:**
+  - Hard-cap particle count (`<= 160`) and floating numbers (`<= 30`) via object pools ??zero per-frame GC spikes.
+  - Expose a **Reduced Motion / Low Flash** toggle that replaces white strobe flashes and screen shake with clean border highlights and smooth gold fades while preserving all gameplay signaling.
+  - Pair every color-coded state (*Shinraido* ladder, affordable vs. locked, Nat 20 vs. Nat 1) with a **shape or label cue** (icon, text chip, glow pulse) for color-vision accessibility.
+captures
+graft
+research
+.gitignore
+.ignore
+.railway-ids.json
+astra-review.log
+build-brief.md
+codex-build.log
+index.html
+package.json
+research-brief.md
+research-run.log
+review-brief.md
+server.js
+SPEC.md
+?? .railway-ids.json
+?? astra-review.log
+?? review-brief.md
+
+mcp: graft/graft_file_api started
+mcp: graft/graft_file_api (failed)
+hook: PreToolUse
+hook: PreToolUse Failed
+exec
+"C:\\windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$n=0; Get-Content -Encoding utf8 index.html | ForEach-Object { $n++; '"'{0,4}: {1}' -f "'$n,$_ }' in C:\Users\Crimson\Projects\pachinko-d20
+ succeeded in 542ms:
+   1: <!doctype html>
+   2: <html lang="en">
+   3: <head>
+   4: <meta charset="utf-8">
+   5: <meta name="viewport" content="width=device-width,initial-scale=1">
+   6: <title>Pachinko D20</title>
+   7: <style>
+   8: :root{--bg-shell:#080B16;--bg-board:#0B0F1E;--bg-panel:#0E152B;--panel-line:#1E2C54;--brass-mid:#E5B44B;--neon-cyan:#22E5FF;--neon-magenta:#FF2E93;--tension-red:#FF2A4B;--fever-gold:#FFD026;--bg-fever:#2A0810;--ui-buy:#10B981;--ui-locked:#3B1E2A;--muted:#8B9CC0;--cream:#F5E6C8}
+   9: *{box-sizing:border-box}html,body{height:100%;margin:0;background:radial-gradient(circle at 50% 0,#101833,#080b16 55%);color:#edf5ff;font-family:"Segoe UI",system-ui,sans-serif;overflow:hidden}button{font:inherit;color:inherit}button:focus-visible{outline:2px solid var(--neon-cyan);outline-offset:2px}.mono{font-family:Consolas,"Courier New",monospace;font-variant-numeric:tabular-nums}
+  10: #app{height:100%;min-width:1100px;display:grid;grid-template-rows:72px 1fr;gap:10px;padding:10px}
+  11: header{display:grid;grid-template-columns:240px minmax(260px,1fr) minmax(300px,1.1fr) 150px;align-items:center;gap:18px;padding:8px 18px;border:1px solid var(--panel-line);background:linear-gradient(180deg,#121c38ee,#0b1125ee);border-radius:12px;box-shadow:0 0 28px #22e5ff0c inset}
+  12: .logo{font-family:Impact,Bahnschrift,sans-serif;font-size:25px;letter-spacing:.08em;font-style:italic}.logo span{color:var(--neon-cyan);text-shadow:0 0 12px #22e5ff}.eyebrow,.small{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);font-weight:800}.coins{font-size:29px;font-weight:900;line-height:1}.rate{color:var(--ui-buy);font-size:12px;margin-top:5px;font-weight:800}.gauge-row{display:flex;justify-content:space-between;margin-bottom:5px}.gauge{height:13px;border-radius:8px;background:#070a13;border:1px solid #344266;overflow:hidden;position:relative}.gauge>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--neon-magenta),var(--fever-gold));box-shadow:0 0 12px #ff2e93;transition:width .16s}.cap-pill{justify-self:end;background:#070b17;border:1px solid #31446c;border-radius:20px;padding:10px 15px;font-weight:800;white-space:nowrap}
+  13: main{min-height:0;display:grid;grid-template-columns:minmax(190px,20%) minmax(540px,1fr) minmax(310px,30%);gap:10px}.panel{min-height:0;background:linear-gradient(180deg,#0e152bee,#0a1022ee);border:1px solid var(--panel-line);border-radius:12px;padding:14px}.left{display:flex;flex-direction:column;gap:12px}.chip{padding:12px;border:1px solid #293a63;background:#0a1125;border-radius:9px}.mult{font-size:25px;font-weight:900;color:var(--fever-gold)}.status{margin-top:4px;color:var(--neon-cyan);font-weight:800}.pity{height:8px;margin-top:7px;border-radius:5px;overflow:hidden;background:#060914}.pity i{display:block;height:100%;background:linear-gradient(90deg,#6d1735,var(--tension-red));transition:width .2s}.log-title{display:flex;justify-content:space-between;align-items:center}.roll-log{display:flex;flex-direction:column;gap:7px}.roll{display:flex;justify-content:space-between;padding:8px 10px;border:1px solid #25365e;border-radius:18px;background:#0a1125;font-size:12px}.roll.crit{color:var(--fever-gold);border-color:var(--fever-gold);box-shadow:0 0 10px #ffd02624}.roll.curse{color:#ff8298;border-color:#b52943}.controls{margin-top:auto;display:grid;gap:9px}.toggle{display:flex;align-items:center;justify-content:space-between;width:100%;padding:11px 12px;background:#0a1125;border:1px solid #30416b;border-radius:9px;font-weight:900;cursor:pointer}.switch{width:43px;height:23px;border-radius:13px;background:#391b29;position:relative}.switch:after{content:"";position:absolute;left:3px;top:3px;width:17px;height:17px;background:#9b7384;border-radius:50%;transition:.18s}.toggle.on .switch{background:#08765e;box-shadow:0 0 10px #10b98155}.toggle.on .switch:after{left:23px;background:#cafff0}.help{color:var(--muted);font-size:11px;line-height:1.5;text-align:center}
+  14: .stage{position:relative;min-height:0;border:1px solid #273861;border-radius:14px;overflow:hidden;background:#050812}.stage:after{content:"";pointer-events:none;position:absolute;inset:0;border-radius:14px;box-shadow:inset 0 0 35px #000}.stage canvas{display:block;width:100%;height:100%}.drop{position:absolute;left:18px;bottom:18px;width:114px;height:52px;border:2px solid #7df2ff;border-radius:10px;background:linear-gradient(180deg,#1dd7ef,#08758b);color:#031019;font-family:Impact,Bahnschrift,sans-serif;font-size:22px;letter-spacing:.08em;cursor:pointer;box-shadow:0 0 20px #22e5ff66,0 5px 0 #064554;transition:transform .08s}.drop:active{transform:translateY(4px);box-shadow:0 0 15px #22e5ff55,0 1px 0 #064554}.drop:disabled{filter:grayscale(.7);opacity:.55}.hint{position:absolute;left:18px;bottom:80px;font-size:10px;color:#a9bddb;text-shadow:0 1px 2px #000}.bigwin{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;display:none;font-family:Impact,Bahnschrift,sans-serif;color:var(--fever-gold);text-shadow:0 3px 0 #6e2700,0 0 18px #ffb300;font-size:38px;letter-spacing:.03em}.bigwin.show{display:block;animation:punch .2s ease-out}.bigwin b{font-size:14px;display:block;color:white;letter-spacing:.25em}@keyframes punch{0%{transform:translate(-50%,-50%) scale(.72)}70%{transform:translate(-50%,-50%) scale(1.18)}100%{transform:translate(-50%,-50%) scale(1)}}
+  15: .right{overflow:auto}.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-bottom:10px}.tab{border:0;background:transparent;color:#66789e;padding:8px 2px;font-size:10px;font-weight:900;border-bottom:2px solid #223252}.tab.active{color:var(--neon-cyan);border-color:var(--neon-cyan)}.bulk{display:flex;gap:6px;margin-bottom:13px}.bulk button{flex:1;border:1px solid #31436d;background:#0a1125;border-radius:18px;padding:6px;cursor:pointer;font-size:11px;font-weight:900}.bulk button.active{background:#184262;border-color:var(--neon-cyan);color:#bff8ff}.cards{display:grid;gap:9px}.card{display:grid;grid-template-columns:48px 1fr 85px;align-items:center;gap:9px;padding:11px 9px;border:1px solid #25375f;border-radius:9px;background:linear-gradient(135deg,#111a35,#0a1021)}.icon{width:42px;height:42px;display:grid;place-items:center;border:1px solid #3a4d79;border-radius:8px;color:var(--neon-cyan);font-size:20px;font-weight:900;background:#080e20}.card h3{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.04em}.card p{margin:4px 0 0;color:var(--muted);font-size:10px;line-height:1.3}.level{color:#d9e7ff;font-size:9px}.buy{height:42px;border:0;border-radius:7px;background:var(--ui-locked);color:#a66d80;font-size:11px;font-weight:900;cursor:not-allowed}.buy.afford{background:var(--ui-buy);color:#031c15;cursor:pointer;box-shadow:0 0 12px #10b98128}.footer-note{margin-top:14px;color:#596c91;font-size:10px;line-height:1.5}
+  16: @media(max-height:720px){#app{grid-template-rows:62px 1fr}header{padding:5px 14px}.coins{font-size:24px}.panel{padding:10px}.card{padding:7px}.drop{height:46px}}
+  17: </style>
+  18: </head>
+  19: <body>
+  20: <div id="app">
+  21: <header>
+  22:  <div><div class="eyebrow">Neo-Parlor No. 20</div><div class="logo">PACHINKO <span>D20</span></div></div>
+  23:  <div><div id="coins" class="coins mono">0</div><div id="rate" class="rate mono">+0 / sec</div></div>
+  24:  <div><div class="gauge-row small"><span id="feverLabel">Fever charge</span><span id="feverPct" class="mono">0%</span></div><div class="gauge"><i id="gaugeFill"></i></div></div>
+  25:  <div id="cap" class="cap-pill mono">D20 0 / 8</div>
+  26: </header>
+  27: <main>
+  28:  <aside class="panel left">
+  29:   <div class="chip"><div class="small">Global multiplier</div><div id="mult" class="mult mono">x1.00</div><div id="status" class="status small">Cabinet ready</div></div>
+  30:   <div class="chip"><div class="log-title small"><span>Cursed pity</span><span id="pityText" class="mono">0 / 100</span></div><div class="pity"><i id="pityFill"></i></div></div>
+  31:   <div class="log-title"><b class="small">Live roll log</b><span class="small">Last 5</span></div><div id="log" class="roll-log"></div>
+  32:   <div class="controls"><button id="autoToggle" class="toggle" aria-pressed="false"><span>AUTO-DROP <small id="autoState">OFF</small></span><span class="switch"></span></button><div class="help">CLICK DROP OR PRESS SPACE<br>Land in HESO to spin the reels</div></div>
+  33:  </aside>
+  34:  <section id="stage" class="stage"><canvas id="game"></canvas><div id="bigwin" class="bigwin"><b>FEVER WIN</b><span id="bigwinValue" class="mono">+0</span></div><div class="hint">SPACE / CLICK TO LAUNCH</div><button id="drop" class="drop">DROP!</button></section>
+  35:  <aside class="panel right"><div class="tabs"><button class="tab active">DICE</button><button class="tab" disabled>BOARD</button><button class="tab" disabled>AUTO</button><button class="tab" disabled>PRESTIGE</button></div><div class="bulk"><button data-bulk="1" class="active">x1</button><button data-bulk="10">x10</button><button data-bulk="max">MAX</button></div><div id="cards" class="cards"></div><div class="footer-note">Costs grow per level. MAX buys the largest affordable quantity. Fever doubles your global multiplier and quadruples automatic launch speed.</div></aside>
+  36: </main></div>
+  37: <script>
+  38: "use strict";
+  39: (()=>{
+  40: const TAU=Math.PI*2, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
+  41: const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d',{alpha:false}),stage=document.querySelector('#stage');
+  42: const ui={coins:$('#coins'),rate:$('#rate'),cap:$('#cap'),mult:$('#mult'),status:$('#status'),gauge:$('#gaugeFill'),feverPct:$('#feverPct'),feverLabel:$('#feverLabel'),pity:$('#pityFill'),pityText:$('#pityText'),log:$('#log'),cards:$('#cards'),drop:$('#drop'),auto:$('#autoToggle'),autoState:$('#autoState'),bigwin:$('#bigwin'),bigwinValue:$('#bigwinValue')};
+  43: function $(s){return document.querySelector(s)}
+  44: let W=600,H=800,sx=1,sy=1,dpr=1,staticLayer=document.createElement('canvas'),staticCtx=staticLayer.getContext('2d');
+  45: const state={coins:25,income:[],fever:0,feverUntil:0,feverWin:0,pity:0,tulipUntil:0,auto:false,autoAcc:0,bulk:1,flash:0,shake:0,hitStop:0,banner:'',bannerUntil:0,logs:[],lastUi:0};
+  46: const upgrades=[
+  47:  {id:'base',name:'Base Value',icon:'◆',level:0,base:12,growth:1.6,desc:()=>`Base payout ${baseValue()} → ${baseValue()+1}`},
+  48:  {id:'rate',name:'Auto-Drop Rate',icon:'↯',level:0,base:45,growth:1.8,desc:()=>`${autoRate().toFixed(1)} → ${(autoRate()+.2).toFixed(1)} drops/sec`},
+  49:  {id:'mult',name:'Global Multiplier',icon:'×',level:0,base:80,growth:2.2,desc:()=>`x${globalMult(false).toFixed(2)} → x${(1+(upgrades[2].level+1)*.1).toFixed(2)}`},
+  50:  {id:'cap',name:'Dice Cap',icon:'⬡',level:0,base:120,growth:2.5,desc:()=>`${diceCap()} → ${diceCap()+2} active dice`}
+  51: ];
+  52: const baseValue=()=>1+upgrades[0].level,autoRate=()=>upgrades[1].level*.2,diceCap=()=>8+upgrades[3].level*2,globalMult=(withFever=true)=>(1+upgrades[2].level*.1)*(withFever&&isFever()?2:1),isFever=()=>performance.now()<state.feverUntil,isTulip=()=>performance.now()<state.tulipUntil;
+  53: function fmt(n){if(!isFinite(n))return'∞';let a=Math.abs(n);for(const [v,s] of [[1e15,'Qa'],[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']])if(a>=v)return (n/v).toFixed(a>=v*100?0:a>=v*10?1:2).replace(/\.0+$/,'')+s;return Math.floor(n).toLocaleString()}
+  54: // Board-space data is immutable and scaled only for drawing/physics.
+  55: const pins=[];function arc(cx,cy,rx,ry,a0,a1,count,skip=()=>false){for(let i=0;i<count;i++){let t=i/(count-1);if(!skip(i))pins.push({x:cx+Math.cos(lerp(a0,a1,t))*rx,y:cy+Math.sin(lerp(a0,a1,t))*ry,hit:0})}}
+  56: arc(310,135,235,88,Math.PI*.98,Math.PI*2.02,22,i=>i===10||i===11);arc(310,235,210,105,Math.PI*1.05,Math.PI*1.95,19,i=>i%6===0);arc(230,330,155,92,Math.PI*.62,Math.PI*1.52,15);arc(405,330,150,92,Math.PI*1.48,Math.PI*2.38,15);arc(165,475,105,135,Math.PI*1.35,Math.PI*2.12,13);arc(460,475,105,135,Math.PI*.88,Math.PI*1.65,13);arc(310,600,220,82,Math.PI*1.08,Math.PI*1.92,17,i=>i>6&&i<10);
+  57: [[105,275],[135,305],[170,260],[475,275],[505,315],[455,245],[250,245],[370,260],[265,520],[355,520],[225,565],[395,565],[278,405],[342,405]].forEach(([x,y])=>pins.push({x,y,hit:0}));
+  58: const reels={spinning:false,start:0,values:[7,7,7],targets:[7,7,7],locked:[true,true,true],reach:false};
+  59: const dice=[],ripples=[];const particles=Array.from({length:160},()=>({alive:false})),popups=Array.from({length:30},()=>({alive:false}));
+  60: function take(pool){let x=pool.find(v=>!v.alive)||pool[0];x.alive=true;return x}
+  61: function particle(x,y,color,n=5){for(let i=0;i<n;i++){let p=take(particles),a=Math.random()*TAU,sp=60+Math.random()*180;Object.assign(p,{x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.35+Math.random()*.35,max:.7,color,size:2+Math.random()*3})}}
+  62: function popup(x,y,text,color='#fff',big=false){let p=take(popups);Object.assign(p,{x,y,text,color,life:.72,max:.72,big})}
+  63: function addLog(face,pocket,pay){state.logs.unshift({face,pocket,pay});state.logs.length=5;renderLog()}
+  64: function launch(auto=false){if(dice.length>=diceCap())return;if(autoRate()<=0&&auto) return;let face=1+Math.floor(Math.random()*20),now=performance.now();dice.push({x:54,y:690,vx:110,vy:-1120,r:15,face,angle:0,av:6*(Math.random()-.5),trail:[],born:now,glitch:face===1?now+500:0,crit:face===20});if(face===20){state.hitStop=Math.max(state.hitStop,.08);state.flash=.08;state.shake=6;banner('CRIT 20!',900);state.fever=Math.min(1,state.fever+.25)}if(face===1){banner('NAT 1',700);state.pity+=15;state.tulipUntil=Math.max(state.tulipUntil,now+8000);if(state.pity>=100){state.pity=0;state.tulipUntil=now+10000;banner('PITY BLOOM!',1000)}}}
+  65: function banner(s,ms){state.banner=s;state.bannerUntil=performance.now()+ms}
+  66: function spinReels(){if(reels.spinning)return;reels.spinning=true;reels.start=performance.now();reels.locked=[false,false,false];reels.targets=[0,0,0].map(()=>[3,7,12,20][Math.floor(Math.random()*4)]);if(Math.random()<.34)reels.targets[1]=reels.targets[0];if(Math.random()<.12)reels.targets=[7,7,7];reels.reach=reels.targets[0]===reels.targets[1];}
+  67: function finishReels(){let [a,b,c]=reels.targets,pair=a===b||b===c||a===c,triple=a===b&&b===c;reels.spinning=false;reels.values=[a,b,c];if(pair){state.fever=Math.min(1,state.fever+.5);state.tulipUntil=performance.now()+8000;award(250*globalMult(),310,380,'REEL HIT');banner(triple?'777 — OOATARI!':'PAIR HIT!',1000)}if(triple)startFever();}
+  68: function startFever(){let now=performance.now();state.fever=1;state.feverUntil=Math.max(state.feverUntil,now)+20000;state.tulipUntil=Math.max(state.tulipUntil,now+20000);state.feverWin=0;state.flash=.16;state.hitStop=.08;state.shake=7;banner('FEVER!',1300)}
+  69: function award(amount,x,y,label){amount=Math.max(0,amount);state.coins+=amount;state.income.push({t:performance.now(),v:amount});if(isFever())state.feverWin+=amount;popup(x,y,`${label?label+' ':''}+${fmt(amount)}`,amount>100?'#FFD026':'#bdfaff',amount>500);particle(x,y,amount>100?'#FFD026':'#22E5FF',8)}
+  70: function resolveDie(d,pocket,mul,gauge){let pay=d.face===1?0:baseValue()*d.face*globalMult()*mul*(d.face===20?5:1);award(pay,d.x,d.y,pocket.toUpperCase());state.fever=Math.min(1,state.fever+gauge);addLog(d.face,pocket,pay);if(pocket==='heso')spinReels();if(pocket==='tulip')state.tulipUntil=Math.max(state.tulipUntil,performance.now()+2500);if(state.fever>=1&&!isFever())startFever();d.dead=true;}
+  71: function physics(dt){for(const d of dice){d.trail.push({x:d.x,y:d.y});if(d.trail.length>7)d.trail.shift();d.vy+=1400*dt;let speed=Math.hypot(d.vx,d.vy),max=1250;if(speed>max){d.vx*=max/speed;d.vy*=max/speed}d.x+=d.vx*dt;d.y+=d.vy*dt;d.angle+=d.av*dt;
+  72:  if(d.x-d.r<30){d.x=30+d.r;d.vx=Math.abs(d.vx)*.55}else if(d.x+d.r>585){d.x=585-d.r;d.vx=-Math.abs(d.vx)*.55}if(d.y-d.r<35){d.y=35+d.r;d.vy=Math.abs(d.vy)*.48}
+  73:  for(const p of pins){let dx=d.x-p.x,dy=d.y-p.y,rr=d.r+6,ds=dx*dx+dy*dy;if(ds<rr*rr&&ds>.01){let dist=Math.sqrt(ds),nx=dx/dist,ny=dy/dist,over=rr-dist;d.x+=nx*over;d.y+=ny*over;let vn=d.vx*nx+d.vy*ny;if(vn<0){let j=-(1.52)*vn;d.vx+=nx*j;d.vy+=ny*j;let jitter=(Math.random()-.5)*.12,cs=Math.cos(jitter),sn=Math.sin(jitter),vx=d.vx;d.vx=vx*cs-d.vy*sn;d.vy=vx*sn+d.vy*cs;d.av+=(Math.random()-.5)*5;p.hit=.07;ripples.push({x:p.x,y:p.y,t:0});if(ripples.length>28)ripples.shift();particle(p.x,p.y,'#FFF4C2',2)}}}
+  74:  // pocket intake zones; y checks occur every 1/240s substep, preventing tunneling at capped velocity.
+  75:  if(d.y>410&&d.y<470&&Math.abs(d.x-310)<31&&d.vy>0)resolveDie(d,'heso',1.5,.08);
+  76:  else if(d.y>550&&d.y<625&&isTulip()&&((d.x>95&&d.x<190)||(d.x>430&&d.x<525)))resolveDie(d,'tulip',3,.05);
+  77:  else if(d.y>655&&d.y<720&&isFever()&&d.x>220&&d.x<400)resolveDie(d,'attacker',10,.03);
+  78:  else if(d.y>755){let pocket=d.x<150?'left slot':d.x>470?'right slot':'out',m=d.x<150?.5:d.x>470?2:.15;resolveDie(d,pocket,m,.01)}
+  79:  }for(let i=dice.length-1;i>=0;i--)if(dice[i].dead)dice.splice(i,1)}
+  80: function update(dt,now){if(state.hitStop>0){state.hitStop-=dt;return}let rate=autoRate()*(isFever()?4:1);if(state.auto&&rate>0){state.autoAcc+=dt*rate;while(state.autoAcc>=1){launch(true);state.autoAcc--}}if(isFever()&&autoRate()===0){state.autoAcc+=dt*1.5;while(state.autoAcc>=1){launch(false);state.autoAcc--}}
+  81:  for(const p of pins)p.hit=Math.max(0,p.hit-dt);for(const r of ripples)r.t+=dt;while(ripples.length&&ripples[0].t>.22)ripples.shift();for(const p of particles)if(p.alive){p.life-=dt;if(p.life<=0)p.alive=false;else{p.vy+=250*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}}for(const p of popups)if(p.alive){p.life-=dt;if(p.life<=0)p.alive=false}
+  82:  if(reels.spinning){let e=(now-reels.start)/1000;for(let i=0;i<3;i++)if(!reels.locked[i]&&e>0.7+i*.4+(i===2&&reels.reach?1.4:0)){reels.locked[i]=true;reels.values[i]=reels.targets[i];state.shake=2}if(reels.locked.every(Boolean))finishReels()}
+  83:  if(!isFever()&&state.feverUntil>0){state.feverUntil=0;state.fever=0;state.feverWin=0}else if(state.fever>=1&&!isFever())startFever();state.flash=Math.max(0,state.flash-dt);state.shake=Math.max(0,state.shake-dt*12)}
+  84: function neonPath(c,color,width,draw){c.save();c.globalCompositeOperation='lighter';for(const [w,a] of [[width*5,.12],[width*2.5,.3],[width,.9]]){c.strokeStyle=color;c.globalAlpha=a;c.lineWidth=w;c.beginPath();draw(c);c.stroke()}c.restore()}
+  85: function resize(){let r=stage.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);canvas.style.width=r.width+'px';canvas.style.height=r.height+'px';W=r.width;H=r.height;sx=W/620;sy=H/800;staticLayer.width=canvas.width;staticLayer.height=canvas.height;preRender()}
+  86: function preRender(){let c=staticCtx;c.setTransform(dpr*sx,0,0,dpr*sy,0,0);let g=c.createRadialGradient(310,360,30,310,400,470);g.addColorStop(0,'#141C38');g.addColorStop(1,'#080B16');c.fillStyle=g;c.fillRect(0,0,620,800);c.strokeStyle='#5c3b0b';c.lineWidth=18;c.beginPath();c.roundRect(15,12,590,780,55);c.stroke();c.strokeStyle='#e5b44b';c.lineWidth=4;c.stroke();neonPath(c,'#22E5FF',2,p=>{p.moveTo(49,705);p.bezierCurveTo(18,450,20,100,245,52)});
+  87:  c.fillStyle='#080b16';c.strokeStyle='#8b6826';c.lineWidth=4;c.beginPath();c.roundRect(205,275,210,125,18);c.fill();c.stroke();c.fillStyle='#141a2b';for(let i=0;i<3;i++){c.fillRect(225+i*62,305,48,60);c.strokeStyle='#d19b38';c.strokeRect(225+i*62,305,48,60)}
+  88:  c.fillStyle='#060813';c.beginPath();c.roundRect(260,720,100,55,20);c.fill();c.strokeStyle='#26314b';c.stroke();c.fillStyle='#d0e8ff';c.font='700 12px Segoe UI';c.textAlign='center';c.fillText('OUT',310,750);
+  89:  c.fillStyle='#071b24';c.strokeStyle='#22e5ff';c.lineWidth=3;c.beginPath();c.arc(310,446,31,0,Math.PI);c.lineTo(279,430);c.stroke();c.fillStyle='#bdfaff';c.font='800 11px Segoe UI';c.fillText('HESO',310,456);
+  90:  c.strokeStyle='#604716';c.fillStyle='#17111a';for(const x of [140,480]){c.beginPath();c.roundRect(x-35,570,70,42,10);c.fill();c.stroke()}c.fillStyle='#dbc265';c.fillText('×0.5',95,754);c.fillText('×2',525,754);
+  91:  for(const p of pins)drawPin(c,p.x,p.y,false)}
+  92: function drawPin(c,x,y,flash){c.fillStyle='#5C3B0B';c.beginPath();c.arc(x,y,7,0,TAU);c.fill();let g=c.createRadialGradient(x-2,y-2,1,x,y,6);g.addColorStop(0,flash?'#fff':'#FFF4C2');g.addColorStop(.35,flash?'#fff':'#E5B44B');g.addColorStop(1,'#8b5c12');c.fillStyle=g;c.beginPath();c.arc(x,y,5,0,TAU);c.fill()}
+  93: function drawD20(c,d){c.save();c.translate(d.x,d.y);if(d.glitch>performance.now())c.translate((Math.random()-.5)*6,0);let rot=d.angle,r=d.r;c.globalAlpha=.17;c.fillStyle=d.crit?'#FFD026':'#22E5FF';for(let i=0;i<d.trail.length-1;i++){let q=d.trail[i];c.beginPath();c.arc(q.x-d.x,q.y-d.y,2+i*.5,0,TAU);c.fill()}let pts=[];for(let i=0;i<6;i++){let a=rot-Math.PI/2+i*TAU/6;pts.push([Math.cos(a)*r,Math.sin(a)*r])}c.globalAlpha=1;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();let grad=c.createLinearGradient(-r,-r,r,r);if(d.crit){grad.addColorStop(0,'#ff2e93');grad.addColorStop(.45,'#ffd026');grad.addColorStop(1,'#22e5ff')}else if(d.face===1){grad.addColorStop(0,'#5b1728');grad.addColorStop(1,'#1b0c19')}else{grad.addColorStop(0,'#fff1d6');grad.addColorStop(1,'#b88c58')}c.fillStyle=grad;c.fill();c.strokeStyle=d.crit?'#fffbd5':'#3a2513';c.lineWidth=1.5;c.stroke();c.beginPath();c.moveTo(0,-r*.63);c.lineTo(r*.58,r*.37);c.lineTo(-r*.58,r*.37);c.closePath();c.fillStyle=d.crit?'#fff0a0':'#e4cda3';c.fill();c.stroke();for(let i=0;i<6;i++){c.beginPath();c.moveTo(0,0);c.lineTo(...pts[i]);c.stroke()}if(d.face===1){c.strokeStyle='#ff2a4b';c.beginPath();c.moveTo(-8,-9);c.lineTo(-2,-2);c.lineTo(-7,6);c.moveTo(7,-8);c.lineTo(1,1);c.lineTo(8,8);c.stroke()}c.rotate(clamp(-rot,-.384,.384));c.fillStyle=d.crit?'#6e2500':'#8B0E24';c.font=`900 ${d.face>9?13:15}px Consolas`;c.textAlign='center';c.textBaseline='middle';c.fillText(d.face,0,1);c.restore()}
+  94: function drawMechanics(c,now){let bloom=isTulip(),fever=isFever();for(const x of [140,480]){c.save();c.translate(x,585);let a=bloom?.75:.15;c.fillStyle='#7d234e';c.strokeStyle='#ff2e93';c.lineWidth=3;for(const side of [-1,1]){c.save();c.rotate(side*a);c.beginPath();c.moveTo(0,15);c.lineTo(side*8,-18);c.lineTo(side*34,-32);c.lineTo(side*27,9);c.closePath();c.fill();c.stroke();c.restore()}c.restore()}
+  95:  let open=fever?1:0;c.fillStyle=open?'#ffb100':'#171016';c.strokeStyle=open?'#ffd026':'#74531b';c.lineWidth=4;c.beginPath();c.roundRect(220,665+open*25,180,35-open*20,7);c.fill();c.stroke();c.fillStyle=open?'#fff4b0':'#8e6d27';c.font='900 13px Bahnschrift';c.textAlign='center';c.fillText(open?'▼ ATTACKER ×10 ▼':'ATTACKER — SEALED',310,687+open*18);
+  96:  if(fever){for(let i=0;i<26;i++){let a=(i/26)*TAU,t=(now*.016+i)%26;c.fillStyle=t<4?'#fff7d6':i%2?'#ff2a4b':'#ffd026';let x=310+Math.cos(a)*285,y=400+Math.sin(a)*375;c.beginPath();c.arc(x,y,4,0,TAU);c.fill()}}}
+  97: function drawReels(c,now){c.save();c.font='900 27px Consolas';c.textAlign='center';c.textBaseline='middle';for(let i=0;i<3;i++){let v=reels.values[i];if(reels.spinning&&!reels.locked[i])v=[3,7,12,20][Math.floor(now/55+i)%4];c.fillStyle=v===20?'#ffd026':'#eef6ff';c.fillText(v,249+i*62,335)}c.fillStyle='#7f91b5';c.font='800 9px Segoe UI';c.fillText(reels.spinning?(reels.reach?'CHANCE — REACH!':'SPINNING'):'HESO REELS',310,385);c.restore()}
+  98: function render(now){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=isFever()?'#2A0810':'#080B16';ctx.fillRect(0,0,W,H);let sh=state.shake?(Math.random()-.5)*state.shake:0;ctx.save();ctx.translate(sh,sh);ctx.scale(sx,sy);ctx.drawImage(staticLayer,0,0,staticLayer.width,staticLayer.height,0,0,620,800);if(isFever()){ctx.fillStyle='rgba(115,10,15,.34)';ctx.fillRect(0,0,620,800);ctx.save();ctx.translate(310,390);ctx.rotate(now*.00025);ctx.globalCompositeOperation='lighter';for(let i=0;i<16;i++){ctx.rotate(TAU/16);ctx.fillStyle=i%2?'rgba(255,208,38,.07)':'rgba(255,255,255,.035)';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-18,-520);ctx.lineTo(18,-520);ctx.fill()}ctx.restore()}
+  99:  drawMechanics(ctx,now);drawReels(ctx,now);for(const p of pins)if(p.hit>0)drawPin(ctx,p.x,p.y,true);for(const r of ripples){let t=r.t/.22;ctx.strokeStyle=`rgba(255,244,194,${1-t})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(r.x,r.y,6+18*(1-(1-t)**3),0,TAU);ctx.stroke()}for(const d of dice)drawD20(ctx,d);for(const p of particles)if(p.alive){ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.color;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.PI/4);ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size);ctx.restore()}ctx.globalAlpha=1;for(const p of popups)if(p.alive){let t=1-p.life/p.max,scale=t<.15?lerp(.7,1.15,t/.15):lerp(1.15,1,Math.min(1,(t-.15)/.25));ctx.save();ctx.translate(p.x,p.y-42*(1-(1-t)**3));ctx.scale(scale,scale);ctx.font=`900 ${p.big?18:13}px Consolas`;ctx.textAlign='center';ctx.strokeStyle='#060913';ctx.lineWidth=4;ctx.strokeText(p.text,0,0);ctx.fillStyle=p.color;ctx.fillText(p.text,0,0);ctx.restore()}if(state.bannerUntil>now){ctx.textAlign='center';ctx.font='900 38px Impact';ctx.strokeStyle='#23050b';ctx.lineWidth=7;ctx.strokeText(state.banner,310,170);ctx.fillStyle=state.banner.includes('NAT 1')?'#ff2a4b':'#ffd026';ctx.fillText(state.banner,310,170)}ctx.restore();if(state.flash>0){ctx.fillStyle=`rgba(255,255,255,${Math.min(.85,state.flash*6)})`;ctx.fillRect(0,0,W,H)}}
+ 100: function cost(u,level=u.level){return Math.ceil(u.base*Math.pow(u.growth,level))}function quote(u,bulk){let qty=0,total=0,max=bulk==='max'?999:bulk;while(qty<max){let c=cost(u,u.level+qty);if(total+c>state.coins)break;total+=c;qty++}if(bulk!=='max'&&qty<bulk){total=0;for(let i=0;i<bulk;i++)total+=cost(u,u.level+i);qty=bulk}return{qty,total}}
+ 101: function buy(id){let u=upgrades.find(x=>x.id===id),q=quote(u,state.bulk);if(q.qty<1||state.coins<q.total)return;state.coins-=q.total;u.level+=q.qty;renderCards();updateUi(performance.now())}
+ 102: function renderCards(){ui.cards.innerHTML=upgrades.map(u=>{let q=quote(u,state.bulk),can=q.qty>0&&state.coins>=q.total;return `<div class="card"><div class="icon">${u.icon}</div><div><h3>${u.name} <span class="level mono">LV.${u.level}</span></h3><p>${u.desc()}</p></div><button class="buy ${can?'afford':''}" data-buy="${u.id}" ${can?'':'disabled'}>${state.bulk==='max'&&q.qty?`+${q.qty} `:''}${fmt(q.total||cost(u))}</button></div>`}).join('');ui.cards.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buy(b.dataset.buy))}
+ 103: function renderLog(){ui.log.innerHTML=state.logs.length?state.logs.map(r=>`<div class="roll ${r.face===20?'crit':r.face===1?'curse':''}"><b>${r.face===20?'NAT 20!':r.face===1?'NAT 1':`D20 · ${r.face}`}</b><span class="mono">${r.pocket} +${fmt(r.pay)}</span></div>`).join(''):'<div class="roll"><span>Waiting for first roll…</span></div>'}
+ 104: function updateUi(now){let fever=isFever(),recent=state.income.filter(x=>now-x.t<=5000);state.income=recent;let per=recent.reduce((a,x)=>a+x.v,0)/5;ui.coins.textContent=fmt(state.coins);ui.rate.textContent=`+${fmt(per)} / sec`;ui.cap.textContent=`D20 ${dice.length} / ${diceCap()}`;ui.mult.textContent=`x${globalMult().toFixed(2)}`;ui.status.textContent=fever?`FEVER · ${Math.ceil((state.feverUntil-now)/1000)}s`:isTulip()?`TULIPS BLOOM · ${Math.ceil((state.tulipUntil-now)/1000)}s`:reels.spinning?'REELS SPINNING':'CABINET READY';let g=fever?clamp((state.feverUntil-now)/20000,0,1):state.fever;ui.gauge.style.width=(g*100)+'%';ui.feverPct.textContent=fever?`${Math.ceil((state.feverUntil-now)/1000)}s`:`${Math.floor(g*100)}%`;ui.feverLabel.textContent=fever?'FEVER ACTIVE':'FEVER CHARGE';ui.pity.style.width=state.pity+'%';ui.pityText.textContent=`${state.pity} / 100`;ui.drop.disabled=dice.length>=diceCap();ui.bigwin.classList.toggle('show',fever);ui.bigwinValue.textContent='+'+fmt(state.feverWin);renderCards()}
+ 105: ui.drop.onclick=()=>launch();canvas.onclick=()=>launch();addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat){e.preventDefault();launch()}});ui.auto.onclick=()=>{state.auto=!state.auto;ui.auto.classList.toggle('on',state.auto);ui.auto.setAttribute('aria-pressed',state.auto);ui.autoState.textContent=state.auto?'ON':'OFF'};document.querySelectorAll('[data-bulk]').forEach(b=>b.onclick=()=>{state.bulk=b.dataset.bulk==='max'?'max':+b.dataset.bulk;document.querySelectorAll('[data-bulk]').forEach(x=>x.classList.toggle('active',x===b));renderCards()});addEventListener('resize',resize);
+ 106: let last=performance.now(),acc=0,FIX=1/120;function loop(now){let dt=Math.min(.05,(now-last)/1000);last=now;acc+=dt;let steps=0;while(acc>=FIX&&steps<8){physics(FIX/2);physics(FIX/2);update(FIX,now);acc-=FIX;steps++}render(now);if(now-state.lastUi>150){updateUi(now);state.lastUi=now}requestAnimationFrame(loop)}resize();renderLog();renderCards();requestAnimationFrame(loop);
+ 107: })();
+ 108: </script>
+ 109: </body>
+ 110: </html>
+
+codex
+The code confirms the launch bug, and increasing velocity alone will not fix it: the 1,250 px/s speed cap would still prevent the die from reaching the crown. The captures also show severe vertical compression from independent X/Y scaling. I found additional issues in hit-stop, pocket entry, reel handling, and Fever timing that I’ll document with code references and specific fixes.
+hook: PreToolUse
+hook: PreToolUse Failed
+exec
+"C:\\windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content -Encoding utf8 SPEC.md; Get-Content -Encoding utf8 research/visual-research.md' in C:\Users\Crimson\Projects\pachinko-d20
+ succeeded in 546ms:
+# Pachinko D20 — Prototype Spec (v0)
+
+PROTOTYPE — throwaway. Question: does throwing D20s into a pachinko field with
+pocket bonuses + Fever feel exciting enough to anchor an incremental loop?
+
+## Deliverable
+ONE self-contained `index.html` (inline CSS + JS, no external assets, no
+build step). HTML5 Canvas 2D for the board, HTML/CSS for the HUD.
+Visual target: `research/visual-research.md` — follow its palette tokens,
+D20 rendering recipe, HUD 3-zone layout, and juice timings.
+
+## Core loop
+1. Player clicks DROP (or auto-drop when unlocked) → a D20 launches up the
+   left launch channel, arcs over the top crown, and falls through the pin field.
+2. Dice bounce off brass pins (circle-vs-circle collision, restitution ~0.5,
+   light random jitter so paths vary). Gravity ~1400 px/s². Max ~25 active dice.
+3. Each die settles into ONE of the pockets at the bottom/center → payout,
+   popup, die despawns. Payout = `baseValue × dieFace × globalMultiplier`.
+
+## Board anatomy (top→bottom, per research doc)
+- Left curved launch channel + top crown of pins.
+- Asymmetric brass pin arcs (NOT a uniform grid) — hand-tuned arrays of
+  {x,y} in board-space, ~120–180 pins.
+- Center: 3-reel slot bay above the **heso** pocket (cyan cup between two
+  gatekeeper pins).
+- Mid-lower left/right **tulip gates** (start closed, bloom open for 8s
+  after any reel hit or Nat 1).
+- Lower center **attacker shutter** (sealed normally; springs open during
+  Fever with gold glow).
+- Bottom out lane with two lit side slots: left `×0.5`, right `×2` consolation.
+
+## Dice
+- Rolled value 1–20 assigned at launch (Math.random), displayed on the die's
+  center triangle; numeral damped upright (±22°) in flight; on pocket landing
+  snap upright + scale pop 1.25× then payout popup showing the face value.
+- **Nat 20**: 80ms hit-stop, prismatic starburst, `CRIT 20!` banner, payout
+  ×5, +25% Fever gauge.
+- **Nat 1**: crimson glitch shudder, `NAT 1` label, payout ×0 but +15% to a
+  **Pity meter**; full Pity meter auto-blooms both tulips for 10s and resets.
+
+## Reels & Fever
+- Landing in the **heso** spins the 3 reels (fast scroll, sequential lock
+  L→C→R, ~1.5s total). Any matching pair = +50% gauge bump & small bonus;
+  triple (e.g. 7-7-7) = **FEVER for 20s**.
+- **Fever**: board tint → crimson/gold, perimeter LED chase, attacker shutter
+  opens (dice falling into it pay ×10 and re-trigger a mini gauge bump),
+  auto-drop rate ×4, global multiplier ×2, big win counter center-screen.
+  Gauge also fills slowly from every pocket payout (heso +8%, tulip +5%,
+  out +1%); at 100% gauge → Fever.
+
+## Incremental layer
+- Currency: coins, `tabular-nums`, K/M/B suffixes. `/sec` readout (rolling
+  5s average).
+- Right rail upgrade cards (DICE tab only for v0), each with `×1/×10/MAX`
+  bulk pills:
+  1. **Base Value** — +1 base (cost ×1.6 growth)
+  2. **Auto-Drop Rate** — +0.2 drops/s (cost ×1.8, starts at 0 = manual only)
+  3. **Global Multiplier** — +10% (cost ×2.2)
+  4. **Dice Cap** — +2 active dice (cost ×2.5, start cap 8)
+- Affordable = emerald button; unaffordable = muted crimson. Left rail:
+  multiplier chip, live roll log (last 5), AUTO-DROP toggle.
+
+## HUD layout (per research doc §4)
+Top header: game emblem · big coin counter + green `/sec` · Fever gauge bar
+(magenta→gold) · dice cap pill. Left ~20%: telemetry rail. Center: canvas.
+Right ~30%: upgrade rail. Desktop-first, min 1280px.
+
+## Juice (cheap, pooled)
+- Pin hit: white flash 70ms + expanding ripple ring.
+- Floating payout popups: pooled ≤30, ease-out drift, scale punch.
+- Particles: pooled ≤160, diamond sparks on pocket intake.
+- Layered-stroke fake neon bloom (no per-object shadowBlur).
+- Static board layer pre-rendered to offscreen canvas, blitted per frame.
+- 60fps: fixed-timestep physics (120Hz sub-steps), rAF render.
+
+## Explicit cuts (v0)
+No prestige/ascend, no offline earnings, no save/load, no audio, no mobile
+layout, no settings menu, no accessibility toggles (note them as TODO).
+
+## Acceptance checks
+- Page loads with zero console errors; dice drop, bounce, land, pay out.
+- Heso spin → reel animation → match → Fever triggers and visibly transforms
+  the board; attacker intake pays ×10.
+- All 4 upgrades purchasable, costs scale, bulk pills work, /sec updates.
+- Nat 20 and Nat 1 produce their distinct feedback.
+- 60fps with 8+ active dice and Fever running.
+# Pachinko D20 — Visual Research & Art Direction
+
+**Concept:** Incremental/idle web game where faceted 20-sided dice (D20s) launch through a neon Japanese pachinko cabinet instead of steel marbles, triggering slot reels, winged gates, and explosive Fever cascades.
+**Target Renderer:** 100% procedural HTML5 Canvas 2D + CSS UI — **zero external bitmap/sprite assets**.
+**Visual Pillar:** *Neo-Parlor Brass & Neon* — deep lacquered midnight-indigo playfield, specular antique brass hardware, razor-sharp geometric arcade neon, and high-contrast polyhedral dice.
+
+---
+
+## Reference Image Index
+
+| File | Aspect | Purpose |
+| :--- | :--- | :--- |
+| [ref-machine-front.png](./ref-machine-front.png) | 3:4 | Full orthographic cabinet anatomy: launch channel, *kugi* arcs, *fusha*, *heso*, *tulips*, closed *attacker*, out lane. |
+| [ref-tension-state.png](./ref-tension-state.png) | 3:4 | *Reach / Chance* anticipation state: dimmed board, crimson-amber spotlights, locked `20 \| 20` reels + blurred 3rd reel. |
+| [ref-fever-moment.png](./ref-fever-moment.png) | 3:4 | *Ooatari / Fever* climax: gold-crimson flood, strobe LED frame, open *attacker* shutter, multi-D20 cascade, `+12.4M ×20`. |
+| [ref-d20-styles.png](./ref-d20-styles.png) | 16:9 | D20 material ladder (`GEM`, `METAL`, `OPAQUE`) plus `NAT 20` (prismatic burst) and `NAT 1` (cracked crimson glitch) states. |
+| [ref-hud.png](./ref-hud.png) | 16:9 | Desktop 3-zone idle HUD: top currency/Fever header, left telemetry/Ascend rail, center board, right tabbed upgrade rail. |
+| [ref-procedural-style.png](./ref-procedural-style.png) | 16:9 | Pure Canvas 2D vector target: stacked-circle brass pins with hit ripples, bezier neon rails, flat-shaded wireframe D20s. |
+
+---
+
+## 1. Pachinko Machine Anatomy
+
+### Why It Reads as *Pachinko* (Not Plinko or Peg Solitaire)
+- **Arched Parlor Silhouette + Left Launch Channel (*Uchi-dashi*):** A rounded-top brass/neon glass frame with a dedicated curved side rail that shoots dice *up* the left rim and across the arch before dropping into the pin crown. Rectangular drop-boards read as Plinko; the curved left-to-top guide channel screams Japanese pachinko.
+- **Asymmetric Flowing Pin Arcs (*Kugi*):** Real pachinko pins form dense curved streams, shoulder cascades (*yoroi*), and narrow funnel corridors around mechanisms — **never** a uniform equilateral triangle grid.
+- **Center-Stage Prize Mechanism:** Instead of putting all drama at the bottom row of buckets, pachinko anchors the focal hierarchy right in the **center** of the board (LCD reel bay + guarded *heso* + mechanical gimmicks + lower *attacker* shutter).
+
+### Playfield Zones (Top to Bottom — see [ref-machine-front.png](./ref-machine-front.png))
+1. **Top Crown (*Tenkugi*) & Bumper Stopper:** Dense staggered brass nails at 11-to-1 o'clock plus a hard top-right rubber/metallic return bumper so launched dice scatter unpredictably left or right around the central screen.
+2. **Shoulder Lanes (*Yoroi*) & Windmills (*Fusha*):** Paired diagonal nail cascades on the left and right flanks steering dice past 2–4 small translucent mechanical pinwheel spinners (*fusha*) that visibly rotate on impact and deflect dice either toward the center or out toward side tulips.
+3. **Central *Yakumono* & Reel Bay:** Octagonal metallic mechanical bezel framing 3 vertical arcade reels (`7 7 7` or `20 20 20`) with a 4-pip **Horyū (spin-queue)** orb bar seated along its lower lip. The bezel clamps inward during *Reach* and deploys golden wings during *Fever*.
+4. **Center Start Pocket (*Heso* — "Navel"):** Glowing cyan cup centered directly beneath the *horyū* bar, guarded by two tight guide pins ("gatekeepers"). Landing a D20 here triggers a reel spin and pays a scaled roll bonus.
+5. **Flanking Winged Tulip Gates (*Chūrippu*):** Mid-lower left and right mechanical pockets with brass hinges and neon-magenta petals.
+   - *Closed state:* Narrow aperture catching stray shoulder dice.
+   - *Bloomed state:* Petals hinge wide outward (`+40°`) into generous bonus funnels after a reel hit, tulip trigger, or Fever start.
+6. **Lower Jackpot Shutter (*Attacker*):** Wide horizontal vault trapdoor below the *heso*, marked with subtle gold-and-black hazard chevrons while sealed. During Fever, the shutter hinges/slides wide open with a blinding molten-gold interior and downward intake arrow to swallow massive D20 cascades.
+7. **Out Lane (*Auto-ana*) & Side Multiplier Slots:** Recessed dark bottom drain flanked by lit cyan/gold side consolation pockets (`×0.5` / `×2`) so missed dice resolve crisply while preserving clear high-value vs. low-value spatial hierarchy.
+
+---
+
+## 2. The Pachinko Fever / Bonus Visual Language
+
+Modern Japanese pachinko orchestrates emotional spikes through **four escalating theatrical states** — all cheaply reproducible in 2D Canvas.
+
+### The Expectation Color Ladder (*Shinraido* Scale)
+Universal in real parlors; reuse across *horyū* queue orbs, tension beams, pin highlights, and D20 roll tiers so players learn one unified visual language:
+1. **White** (`#F4F7FF`) — Baseline / normal roll (2–9).
+2. **Cyan-Blue** (`#22D3EE`) — Warmup / low chance (10–14).
+3. **Emerald Green** (`#22C55E`) — Active *Chance* state (15–17).
+4. **Crimson Red** (`#FF2A4B`) — *Geki-Atsu* ("Super Hot") high tension (18–19, 2-of-3 reel lock).
+5. **Molten Gold** (`#FFD026`) — Jackpot / Fever trigger.
+6. **Prismatic Rainbow** (`#FF2E93 → #FFD026 → #22E5FF`) — Guaranteed *Ooatari* / Natural 20.
+
+### State-by-State Spectacle (Browser-Friendly Recipes)
+- **State A — Baseline Flow ([ref-machine-front.png](./ref-machine-front.png)):** Cool midnight-indigo playfield (`#0B0F1E`), warm brass pin glints, cyan launch rail, calm reel idle. Keeps eye strain low during long idle sessions so Fever hits like a thunderbolt.
+- **State B — *Reach / Chance* Tension ([ref-tension-state.png](./ref-tension-state.png)):** Triggered when two reels lock matching digits (`20 | 20 | [blur]`) or a high-roll D20 hovers near the *heso*.
+  - Dim outer pin field via a `65%` dark radial vignette.
+  - Sweep diagonal crimson/amber light beams and chevron arrows inward toward the reels.
+  - Clamp *yakumono* reticle brackets inward; pulse *horyū* orbs red/gold; flash `CHANCE!!` banner.
+  - Vertically stretch/motion-blur the spinning 3rd reel with spark emitters along its frame; optional `0.35×` slow-mo beat (`350ms`) on a decisive die.
+- **State C — *Ooatari* Impact Climax (0–400ms):**
+  - `60ms` full-board white additive flash (`alpha 0.85 → 0`), `80ms` hit-stop freeze, crisp `6px` decaying camera shake.
+  - *Yakumono* golden wings snap open; *Attacker* shutter springs wide open with glowing downward chevron; Tulips bloom simultaneously.
+- **State D — *Kakuhen / Fever* Cascade ([ref-fever-moment.png](./ref-fever-moment.png)):**
+  - **Global Palette Shift:** Board tint flips from cool midnight-indigo to deep crimson-burgundy (`#2A0810`) flooded by rotating additive gold/white starburst rays behind the `FEVER / 777` display.
+  - **Cabinet Strobe:** Perimeter brass frame runs chasing warm-white/crimson LED marquee bulbs (`16Hz` chase).
+  - **Rapid Cascade:** Auto-launcher rate multiplies (`3×–5×`), spawning golden and prismatic D20s with thick tapered comet trails.
+  - **Exploding Win Counter:** Centered oversized gold-extruded running total (`+12.4M`) + fiery multiplier badge (`×20`) that punches up in scale (`1.0 → 1.18 → 1.0`) on every *attacker* intake.
+
+---
+
+## 3. D20 Visual Identity
+
+### Making a Bouncing D20 Read Instantly (Not a Marble)
+- **Silhouette First:** Never draw a circle with a number inside. Render a sharp **hexagonal outer silhouette** containing an **inverted central equilateral triangle** and 6–9 radiating edge facets (`ref-procedural-style.png`). Even at `24–32px` diameter, angular silhouette edges telegraph "polyhedral die" at 60fps.
+- **Mid-Flight Number Readability:**
+  - Keep **only the center primary triangular face** numbered (never cram unreadable tiny numbers onto peripheral side facets at gameplay scale).
+  - Rotate the polyhedron mesh with physics angular velocity, but **damp/upright-bias the numeral** (`clamp(angle, -22°, +22°)`) during fast bounces so the eye can track faces effortlessly.
+  - On high-impulse pin collisions, briefly step/cycle the displayed numeral (`1–20`) with a 1-frame specular flash to sell real physical tumbling.
+- **Landing Face Resolution:**
+  - Upon entering any pocket (*heso*, *tulip*, *attacker*, or bottom slot), **snap-lock the final rolled value** cleanly upright (`0°`), pop the die scale (`1.25×`) for `120ms`, and emit the value directly into the payout popup (e.g., die shows `18` → `+18K` / `×18`).
+
+### Material Tiers & Progression Ladder ([ref-d20-styles.png](./ref-d20-styles.png))
+| Tier | Material | Visual Recipe (Procedural 2D) | Best Role |
+| :--- | :--- | :--- | :--- |
+| **Tier 1** | **Classic Opaque** | Warm ivory-cream facets (`#F5E6C8`), crisp dark-brown wireframe (`#1A1412`), deep crimson numeral (`#8B0E24`). | Starter die — maximum figure-ground contrast at small sizes. |
+| **Tier 2** | **Brushed Metal** | Satin gunmetal facets (`#2E3440`), beveled antique-gold edges (`#E5B44B`), glowing cyan laser-etched numeral (`#22E5FF`). | Mid-game upgrade — matches pachinko cabinet brass hardware. |
+| **Tier 3** | **Translucent Gem** | Emerald-to-cyan radial core glow (`#06B6D4 → #10B981`), bright white-mint specular edge facets, gold-inked numeral (`#FBBF24`). | High-tier / elemental multiplier dice. |
+| **Special** | **Prismatic Gold** | Animated HSL pearlescent gradient facets + white starburst rim + gold numeral. | Fever cascade & Prestige / Nat-20 state. |
+
+### Nat-20 & Nat-1 Special Treatments
+- **Natural 20 (`NAT 20`):** Instant `80ms` hit-stop, rotating golden starburst spikes behind die, prismatic rainbow-gold facet shift, rising `CRIT 20!` banner, maximum Fever gauge boost, and guaranteed *horyū* gold/rainbow orb upgrade.
+- **Natural 1 (`NAT 1`):** Jagged dark-crimson fracture lines overlaid on facets, smoky violet-crimson micro-particles, brief horizontal glitch jitter (`±3px` for `140ms`), and bold `NAT 1` label. **Idle-Game Twist:** Have Nat 1 charge a *"Cursed Pity"* / *"Chaos Reroll"* meter or pop open a Tulip gate so rolling a 1 still produces juicy visual feedback and progress rather than dead frustration.
+
+### Motion Trails & Impact Feedback ([ref-procedural-style.png](./ref-procedural-style.png))
+- **Velocity Ribbon:** Store the last 6–8 positions per die; stroke a tapered translucent polygon fading from `0.45` to `0` alpha, tinted by die tier (cyan/gold/magenta/rainbow).
+- **Pin Strike Echo:** Struck brass pins flash bright cream-white for `70ms` and emit 1–2 thin expanding concentric ring ripples (`radius 6px → 22px`, `220ms`) plus 2–4 tiny diamond sparks.
+
+---
+
+## 4. Incremental / Idle Game UI Conventions
+
+### Desktop 3-Zone Architecture ([ref-hud.png](./ref-hud.png))
+Synthesizing layout patterns from *Cookie Clicker* (persistent side store + focal toy), *Idle Miner Tycoon* (top currency dashboard + clear affordability states), and *Pachinkremental* (active ball cap + board-first framing):
+- **Top Dashboard Header (`~64px` height, full width):**
+  - Left: Compact game emblem (`PACHINKO D20`).
+  - Left-Center Focal Anchor: Oversized primary currency counter (`148.6M`) with bright emerald velocity readout directly underneath (`+2.45M / sec`).
+  - Right Cluster: Secondary Prestige Gems pill (`320`), **Active Dice Cap** pill (`D20: 18/25` — critical for pachinko idle clarity), and horizontal gradient **FEVER Gauge** bar (`magenta → gold`).
+- **Left Narrow Telemetry Column (`~22%` width):**
+  - Active global multiplier chip (`×12.5`) + compact *Fever/Chance* status indicator.
+  - **Live Roll Log:** 4–5 compact pill badges showing recent landings (highlighting `NAT 20!` in gold-magenta trim, standard rolls in muted slate-cyan).
+  - Bottom Controls: Tactile `AUTO-DROP [ON/OFF]` toggle switch + always-visible **Prestige Teaser Card** (`ASCEND · +14 Gems`) so long-term progression is perpetually visible without clutter.
+- **Center Stage (`~44%` width):** Full-height pachinko cabinet canvas with generous dark breathing room so Fever rays and screen shake never clip HUD text.
+- **Right Persistent Upgrade Rail (`~34%` width):**
+  - Top category tabs: `DICE` | `BOARD` | `AUTO` | `PRESTIGE` (keeps card list scannable, 5–6 visible without scroll overload).
+  - Bulk-buy selector pills: `×1` | `×10` | `MAX`.
+  - **Upgrade Cards:** Consistent 3-column internal grid — `[Geometric Icon + Lv.XX Badge]` | `[Title + Single-Line Stat Delta (e.g., +15% Base)]` | `[Right-Aligned Cost Button]`.
+    - *Affordable:* High-saturation emerald green fill (`#10B981`) with crisp dark-ink cost numeral and subtle hover glow.
+    - *Unaffordable:* Muted dark slate-crimson (`#3A1F2B`) with dimmed text and optional subtle bottom progress hairline showing `%` to affordability.
+
+### Numbers, Popups, Prestige & Offline Patterns
+- **Number Formatting:** Strictly `tabular-nums` (prevents horizontal jitter on every tick). Use short suffixes (`K`, `M`, `B`, `T`, `Qa`, `Qi`, `Sx`) with 1–2 decimal places; offer Scientific (`1.48e8`) as a settings toggle.
+- **Floating Multiplier Text:** Pool at most `25–30` active labels on canvas; upward ease-out drift (`42px` over `650ms`) with initial scale punch (`0.7 → 1.15 → 1.0`). Color hierarchy: white (`base payout`) → cyan (`pin/slot bonus`) → emerald (`tulip/heso`) → gold/prismatic (`CRIT 20!` / `×20`). Auto-coalesce small popups during Fever or include a **VFX / Text Density** toggle (`Full / Clean / Minimal`) for late-game framerate protection.
+- **Prestige / Ascension Screen:** Triggered from the left-rail teaser card. Overlay contrasts *"Current Run Rate"* vs. *"Permanent Cabinet Bonus after Reset"* (`+X% Base Value / New Die Tier / Extra Tulip`), displays a clean node grid/constellation of permanent cabinet upgrades, and requires one deliberate confirmation click ("RE-FORGE CABINET").
+- **Offline Earnings Modal:** On return after `≥ 2 min` away, pause briefly to present a clean dark-glass **Session Summary**: time elapsed (capped at e.g. `12h`), offline efficiency badge (`75% Auto-Drop Rate`), itemized tally (`4,820 Dice Dropped` · `241 Nat 20s` · `+84.2M Coins`), and a single prominent emerald `COLLECT` button (optional fun web-prototype perk: *"Collect + Instant Mini-Fever!"* when away `> 1h`).
+
+---
+
+## 5. Procedural Canvas Palette, Typography & Animation Spec
+
+### Master Color Tokens
+| Role | Token | Hex | Procedural Usage |
+| :--- | :--- | :--- | :--- |
+| **Shell / HUD BG** | `--bg-shell` | `#080B16` | Viewport backdrop behind cabinet & panels |
+| **Board Lacquer** | `--bg-board` | `#0B0F1E` | Radial gradient center (`#141C38`) → rim (`#080B16`) |
+| **HUD Panel** | `--bg-panel` | `#0E152B` | Semi-opaque card surface with `1px` `#1E2C54` border |
+| **Brass Pin Base** | `--brass-mid` | `#E5B44B` | Radial pin fill; rim `#5C3B0B`, specular dot `#FFF4C2` |
+| **Primary Neon** | `--neon-cyan` | `#22E5FF` | Launch rail, *heso* pocket, metal die ink, tab indicator |
+| **Accent Neon** | `--neon-magenta` | `#FF2E93` | Winged tulip petals, Fever bar start, combo highlights |
+| **Tension Crimson** | `--tension-red` | `#FF2A4B` | *Reach* spotlights, `CHANCE!!`, *geki-atsu* orbs, Nat 1 |
+| **Fever Gold** | `--fever-gold` | `#FFD026` | Jackpot rays, *attacker* glow, `FEVER`, `NAT 20` |
+| **Fever Backdrop** | `--bg-fever` | `#2A0810` | Board tint blend during *Ooatari / Kakuhen* |
+| **Affordable Green** | `--ui-buy` | `#10B981` | Buyable upgrade button, `/sec` income velocity |
+| **Locked Crimson** | `--ui-locked` | `#3B1E2A` | Unaffordable button fill (text `#A66D80`) |
+
+### Typography (Zero Custom Asset Dependencies)
+- **Display / Arcade Banners (`FEVER`, `CHANCE!!`, `CRIT 20!`):** Heavy geometric condensed sans — `'Chakra Petch'`, `'Orbitron'`, or system fallback `'Bahnschrift', 'Impact', sans-serif` (bold `800`, subtle `2px` dark outline + colored outer glow on canvas).
+- **Currency & Live Counters:** `'JetBrains Mono'`, `'Space Grotesk'`, or `'Consolas', 'Segoe UI', monospace` with CSS `font-variant-numeric: tabular-nums;` mandatory on every ticking number.
+- **UI Labels & Upgrade Cards:** `'Inter'`, `'Segoe UI'`, `system-ui, sans-serif` — bold uppercase `11–13px` titles (`letter-spacing: 0.04em`), `11px` muted `#8B9CC0` stat deltas.
+
+### Procedural Canvas 2D Rendering Recipes (60fps, Zero External Assets)
+- **Static Layer Caching:** Pre-render the cabinet outer brass frame, curved launch channel, background concentric arch guide lines, and recessed drain onto an offscreen static `<canvas>` on resize. Blit in 1 `drawImage` call per frame.
+- **Brass Pins (*Kugi*):** Pre-stamp one `24×24` offscreen pin sprite (3 stacked circles: `#5C3B0B` outer ring → `#E5B44B` radial body → `#FFF4C2` off-center specular glint at `-25%, -25%`). Only dynamically draw additive white hit flashes and ripple rings for actively struck pins (`< 15` per frame).
+- **Neon Splines & Glow Without Frame Drops:** Avoid heavy per-object `ctx.shadowBlur` on dozens of dice/pins. Simulate bloom cheaply using **2–3 layered strokes** with `globalCompositeOperation = 'lighter'` (wide `10px` at `0.15` alpha → mid `5px` at `0.35` alpha → crisp `2px` white-tinted core).
+- **Procedural D20 Mesh:** Define 6 outer hexagon vertices + 3 inner equilateral triangle vertices in normalized space (`r = 1.0`). Rotate vertices by `θ`, shade the 6 outer wedge triangles using simple dot-product lighting against a fixed top-left light vector `(-0.6, -0.8)`, stroke clean `1.25px` bevel edges, and draw the clamped upright numeral centered in the core triangle.
+- **Mechanical Parts (*Fusha*, *Tulips*, *Attacker*):** Pure vector polygons driven by critically-damped springs (`k`, `damping`) — tulip petals pivot around base pins, *attacker* door scales vertically/hinges with glowing gold trapezoid interior, *fusha* blades spin from angular impulse on die collision.
+
+### Animation, Juice & Readability Principles
+- **Contrast Budget:** Reserve pure white (`#FFFFFF`) and high-alpha additive bloom strictly for **active gameplay events** (die specular cores, pin hit flashes, active pockets, *Reach*/*Fever* triggers). Keep static chrome and panels below `45%` luminance.
+- **Micro-Timing Curves:**
+  - *Pin hit:* `0ms` snap flash → `70ms` decay; `220ms` ripple expansion (`easeOutCubic`).
+  - *Pocket catch:* `120ms` overshoot spring (`1.0 → 1.28 → 1.0`), `80ms` hit-stop exclusively for *Heso* / `NAT 20` / *Ooatari* (never stall ordinary pin bounces).
+  - *Reels:* Fast vertical strip scroll (`1200px/s`), sequential left → center → right lock with `140ms` overshoot bounce; extend 3rd reel spin `+1.4s` during *Reach* tension.
+- **Performance & Accessibility Safeguards:**
+  - Hard-cap particle count (`<= 160`) and floating numbers (`<= 30`) via object pools — zero per-frame GC spikes.
+  - Expose a **Reduced Motion / Low Flash** toggle that replaces white strobe flashes and screen shake with clean border highlights and smooth gold fades while preserving all gameplay signaling.
+  - Pair every color-coded state (*Shinraido* ladder, affordable vs. locked, Nat 20 vs. Nat 1) with a **shape or label cue** (icon, text chip, glow pulse) for color-vision accessibility.
+
+apply patch
+patch: completed
+C:\Users\Crimson\Projects\pachinko-d20\docs\REVIEW.md
+diff --git a/docs/REVIEW.md b/docs/REVIEW.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..57fc00cd33d7e668f929dece7b99d586f03a307c
+--- /dev/null
++++ b/docs/REVIEW.md
+@@ -0,0 +1,176 @@
++# Pachinko D20 — prototype art and gameplay review
++
++Review scope: documentation only. Evidence: `index.html`, `SPEC.md`, `research/visual-research.md`, and the supplied real-browser `captures/verify-baseline.png` and `captures/verify-fever.png`. Code citations below refer to the reviewed file's line numbers. No implementation, generated art, or other project files were changed. Handoff files are deliberately outside this pass.
++
++**Verdict: the prototype does not yet prove its central fantasy.** The owner-confirmed launch failure makes the crown decorative. The art copies palette tokens and component names but misses the research's geometry, material hierarchy, mechanical staging, and readable dice. The Fever capture demonstrates a state change, not a successful end-to-end heso-to-jackpot acceptance run.
++
++This is a source and capture review, not a fresh runtime or performance certification. The captures are 764 × 429 and omit the right rail and lower left controls; absence from these images is not evidence those components do not exist. Numerical estimates below are analytical, not measured playtest outcomes. Priorities are P0 blocker, P1 major, and P2 polish. All proposed coordinates use the existing 620 × 800 board space unless explicitly marked CSS pixels.
++
++## 1. Bug register
++
++1. **P0 blocker — launch cannot reach the crown; the painted channel has no physics.**
++
++   **Symptom:** Dice climb into the left shoulder and return down that side. The upper board cannot perform the promised launch/crown/scatter sequence. The Fever capture's cluster on the left and repeated left-slot log entries are consistent with this, though a still image cannot establish a distribution.
++
++   **Root cause:** `launch()` starts at `(54,690)` with `(vx,vy)=(110,-1120)` (`index.html:64`). Ignoring collisions, gravity 1400 gives a rise of `1120²/(2×1400)=448`, apex `y=242` at 0.8s and `x≈142`. Semi-implicit integration makes the rise slightly smaller. Crown pins occupy approximately y=47–140 (`:56`). The decorative Bézier ends at `(245,52)` (`:86`), but physics contains only rectangular walls, ceiling, and pin circles (`:71–73`): no channel constraint or return bumper. Earlier pin collisions further spoil the intended ascent. The vector speed cap of 1250 (`:71`) means even an arbitrarily large replacement `vy` is clipped; a purely vertical 1250 launch rises only about 558px, to y≈132, before discrete-step loss.
++
++   **Prescribed fix:** Treat launch as a distinct guided phase. Use an initial speed of 1450px/s and raise the launch-phase speed ceiling to 1600; retain gravity 1400 and the field ceiling of 1250 after release. The unguided lower bound to reach y=60 is `sqrt(2×1400×630)≈1328px/s`, so 1450 provides useful margin. Build a 40px-wide collision guide around a centerline from `(54,690)` through the left rim to `(245,52)`, then across the crown to a release point near `(350,65)`. Integrate tangential motion with gravity projected onto the guide; suppress field-pin/pocket contact until release. At release, use the guide tangent pointing right/down, then normal gravity and pin collisions. Place a physical return bumper near `(540,105)`, radius 22, restitution 0.55, and keep crown pins below the travel corridor so they are struck on descent. The rendered rails must share this geometry. Validate 100 launches: every die exits above y=90; first field contacts include crown pins; both shoulders and the center receive dice. Do not accept a speed-only patch.
++
++2. **P1 major — board and dice are nonuniformly stretched; desktop controls can be clipped.**
++
++   **Symptom:** In both captures the cabinet is a wide, flattened tray, pins are horizontal gold beads, tulips are slits, and Fever dice resemble tiny flat chips. The right upgrade rail is off-image. The visual failure is structural before it is decorative.
++
++   **Root cause:** `resize()` independently assigns `sx=W/620` and `sy=H/800` (`:85`), and all board geometry uses those scales (`:98`). A roughly 540 × 336 stage gives sx≈0.87 and sy≈0.42: a 30px die becomes roughly 26 × 13px. CSS uses a 1100px app minimum, a 540px stage minimum plus side rails, and hidden page overflow (`:9–14`); SPEC calls for a 1280px desktop minimum. The canvas receives the stage's border-inclusive bounding rectangle as an explicit CSS size (`:85`), also producing a small clipping/measurement discrepancy.
++
++   **Prescribed fix:** Use one scale `min(contentWidth/620,contentHeight/800)` and center the board with explicit offsets; apply those offsets to board-attached HTML overlays too. Use content-box dimensions and a ResizeObserver, rebuilding the static cache only when size/DPR changes. Set the desktop design minimum to 1280px, allow scrolling below it, and establish a minimum board viewport height of 640 CSS px instead of flattening the board. Verify 1280×800, 1440×900, and a short desktop window; preserve circular pins, hexagonal dice, reachable controls, and no reinitialization of active dice on resize. Mobile layout remains cut.
++
++3. **P1 major — hit-stop does not stop dice and prolongs the flash.**
++
++   **Symptom:** Nat 20 and Fever lack the intended decisive frozen impact; their flash can linger while dice continue moving.
++
++   **Root cause:** The loop runs both `physics(FIX/2)` calls before `update()` checks `state.hitStop` (`:80`, `:106`). The early return freezes effect decay and auto-launch accumulation, not physics. `state.flash` also does not decay during that return (`:83`); Fever initializes it to .16, with up to .85 full-screen white (`:68`, `:99`).
++
++   **Prescribed fix:** Gate physics and gameplay simulation before stepping, using an 80ms real-time freeze deadline. Continue rendering and decay the presentation flash independently over 60ms from alpha .85 to zero; shake 6px decaying to zero over 200ms. Do not accumulate a physics catch-up burst during the freeze. Confirm die coordinates remain constant throughout the 80ms and normal pin hits never stop the simulation.
++
++4. **P1 major — pocket contact does not match visible mouths or entry direction.**
++
++   **Symptom:** A die can vanish before visibly entering heso, be caught while rising through a tulip/attacker, or pass through the reel cabinet. The open attacker becomes a thinner line rather than a generous opening. Side-slot payouts occur in largely unmarked space.
++
++   **Root cause:** Heso checks center position inside y=410–470, although its drawn cup is around y=430–477 (`:75`, `:89`). Tulip and attacker checks use broad rectangular volumes with no downward-velocity or crossing requirement (`:76–77`); their drawings do not share collision geometry (`:90`, `:94–95`). The attacker visual shrinks from height 35 to 15 when open, while its trigger is 65px tall. Bottom payout classification uses x<150 or x>470 at y>755, while only labels mark side slots (`:78`, `:90`). The reel bezel and closed shutter have no collision surfaces. Closed tulips never catch, despite research §1 describing a narrow closed aperture; SPEC does not resolve this distinction.
++
++   **Prescribed fix:** Define each mouth once for both drawing and collision. Use downward swept crossing of a mouth segment, followed by a 120ms catch state, and exclude guided launch dice. Set heso lip y=430, x=279–341; open tulips y=570, x=95–190 and 430–525; attacker y=665, x=220–400; bottom segments y=755, split at x=150 and 470. Expand endpoint tests by die radius only where a funnel physically guides the die. Add collision surfaces around the reel bezel and sealed shutter, and aligned guide pins. For this v0 prescribe sealed tulips with no intake until bloom; explicitly distinguish that simplification from research's narrow closed catch. Verify approach from above, below, and the side, and exactly one payout per die.
++
++5. **P1 major — heso hits during a spin silently lose their reel reward.**
++
++   **Symptom:** Several successful heso catches can pay coins but produce only one spin, making increased throughput less rewarding.
++
++   **Root cause:** `resolveDie()` always calls `spinReels()`, which immediately returns if already spinning (`:66`, `:70`). There is no queue, even though research §1 specifies four horyū queue orbs. A Reach spin lasts 2.9s instead of the ordinary 1.5s (`:82`), enlarging the loss window.
++
++   **Prescribed fix:** Add four queued spin credits in addition to the active spin; consume one on completion. Show four orbs below the reels. When full, explicitly convert further heso spin credits into +8 percentage points of charge in addition to the normal heso payout charge, with a `QUEUE FULL +8%` message. Preserve the normal 0.7/1.1/1.5s lock sequence and documented 1.4s Reach extension. Reach should become visible only once two matching reels have actually locked, not from preselected targets at spin start (`:66`, `:97`).
++
++6. **P1 major — Fever lifecycle has order-dependent resets, ineffective recharge, and shrinking gate timers.**
++
++   **Symptom:** A payout at Fever expiry can accidentally start another Fever; attacker “mini gauge bumps” cannot visibly matter; a new triple extends the timer and resets the win total; a pair can close tulips before Fever ends.
++
++   **Root cause:** `startFever()` sets charge to 1, extends `max(oldEnd,now)+20s`, and clears `feverWin` (`:68`). Charge stays saturated during Fever. Physics resolves payouts before `update()` clears an expired Fever (`:70`, `:83`, `:106`). Thus the first post-expiry payout can see charge≥1 and restart before cleanup. `finishReels()` assigns `tulipUntil=now+8000` without taking the maximum (`:67`), potentially shortening a 10s pity bloom or 20s Fever bloom. The ordinary +3% attacker charge is clipped at 1 (`:70`, `:77`).
++
++   **Prescribed fix:** Process state transitions before payouts. Use an explicit normal/Fever state and a separate next-Fever charge. Enter Fever for exactly 20s, reset next-charge to zero, and accumulate attacker +3% there. During active Fever, triples grant their reel bonus and +50% next-charge without extending the timer or erasing the win total. At expiry, restore normal state, then evaluate earned next-charge once. Tulips stay open whenever Fever is active; all temporary bloom updates use `max(existing,requested)`. Test expiry with a same-step landing, a triple during Fever, a pair during pity bloom, and expiry with/without full next-charge. These are prescribed resolutions of behavior the contract leaves ambiguous.
++
++7. **P1 major — Fever automation contradicts its toggle and can get slower after an upgrade.**
++
++   **Symptom:** Fever launches dice with AUTO OFF at rate level zero; buying the first auto level removes that behavior. With AUTO ON, first-level Fever rate is only .8/s, slower than the free 1.5/s before buying it.
++
++   **Root cause:** `update()` has a special `isFever() && autoRate()===0` branch launching at 1.5/s regardless of `state.auto`; bought automation uses `.2×level×4` and respects the toggle (`:80`). Neither the fallback nor its reversal is in SPEC.
++
++   **Prescribed fix:** Follow the contract: automatic rate is `0.2×level×(Fever?4:1)` only when AUTO is ON. Keep manual launches available during Fever. At level zero, the toggle reads `LOCKED — BUY AUTO`; after purchase, expose the current rate beside it. Do not silently activate the toggle. If a guaranteed early cascade is desired later, make it an explicit bonus mechanic with its own rule, rather than a hidden zero-level exception.
++
++8. **P1 major — landing resolution and special-roll spectacle are incomplete.**
++
++   **Symptom:** Dice disappear instantly on catch; payout labels do not show the rolled face; Nat 20 has a banner/flash but no local prismatic starburst. Nat 1 has a launch-time shake but no dedicated catch treatment.
++
++   **Root cause:** `resolveDie()` immediately marks the die dead and `physics()` removes it (`:70`, `:79`). `award()` only includes the pocket label and payout (`:69`); the roll log carries the face separately. `drawD20()` supplies a gradient for crits but no starburst, uses a 500ms Nat 1 glitch deadline (`:64`, `:93`), and does not render a coherent rotating facet mesh. The inner triangle stays fixed while only outer vertices rotate; spokes cross the central number face. The numeral remains within ±22°, but its rotation is the clamped negative mesh angle rather than a damped upright transform.
++
++   **Prescribed fix:** On catch, disable collisions and store a presentation snapshot for 120ms; snap numeral to 0°, scale 1→1.25→1, then remove it and show `D20 18 · HESO +27` (actual computed payout). Keep exactly one award event. Add the local Nat 20 starburst and Nat 1 treatment specified in art corrections 4 and 8. Do not reroll the assigned outcome when adding cosmetic tumbling.
++
++9. **P2 polish — cap upgrades exceed the simulation budget; bulk descriptions misstate the purchase.**
++
++   **Symptom:** Dice Cap can grow without bound; ×10/MAX buttons quote a bundle while the descriptive delta still describes one level.
++
++   **Root cause:** `diceCap()` is `8+2×level` without a maximum (`:52`), whereas SPEC budgets approximately 25 active dice. Costs correctly use ceil-rounded per-level geometric growth and sum each level (`:100–101`); ×10 is all-or-nothing and MAX is limited to 999 levels per quote. Descriptions ignore quoted quantity (`:47–50`, `:102`). Global Multiplier is additive +0.10 per level, a reasonable interpretation of SPEC's +10%, not a demonstrated arithmetic defect.
++
++   **Prescribed fix:** Cap at 24 (eight +2 purchases), show `MAX LEVEL`, and clamp bulk quotes to remaining levels. Use quote quantity in every resulting-stat description. Keep all-or-nothing ×10 behavior and label it as such. Verify exact affordability, zero-affordability MAX, intermediate ceil rounding, and the last cap level. Do not report geometric cost math as broken: it is implemented correctly for these ordinary cases.
++
++10. **P2 polish — displayed income conceals low growth, while early economy choices are poorly separated.**
++
++    **Symptom:** A useful fractional income can appear as `+0 / sec`; the first auto upgrade is visibly slow, the multiplier is dominated by Base early, and reel bonuses can dwarf normal play.
++
++    **Root cause:** The rolling five-second sum is correct, but `fmt()` floors every value below 1000 (`:53`, `:104`). Starting coins are 25; Base costs 12 then 20, Auto 45, Multiplier 80, Cap 120 (`:45–50`). Base's first purchase doubles payouts for 12; multiplier's first purchase adds 10% for 80. A reel pair awards a fixed 250×global multiplier independent of Base (`:67`).
++
++    **Prescribed fix:** Display income to one decimal below 100/s. Keep the first Base purchase immediate, label Auto as “one die every 5s” at level one, and teach that it must be switched on. After fixing board flow, measure first Auto purchase and first Fever rather than balancing against the left-slot defect. Initial playtest targets: first earned purchase within 15s, first Auto within 30s of active dropping, and first Fever in 45–90s of active play. Scale the reel bonus to `25×baseValue×globalMult` rather than flat 250, then retest. Make no stronger pacing claim until pocket frequencies are measured.
++
++    **Analytical baseline:** Uniform faces with Nat 1=0 and Nat 20×5 yield expected face value `(2+…+19+100)/20=14.45`. A left-slot-only level-zero die therefore averages 7.225 coins; after first Base, 14.45. Spending 12 from 25 leaves 13, so the remaining 32 toward Auto is roughly 2.2 mean left-slot payouts at Base 2, with large roll variance. At Base 2 and Auto .2/s, left-slot-only expected gross income is 2.89/s, and the next rate level costs 81 (~28s at that income, ignoring manual drops/Fever). Cap has little value at that rate unless dice linger unusually long. These are explanatory estimates, not expected completion times.
++
++11. **P2 polish — Fever and pity frequency lack a stable pacing contract.**
++
++    **Symptom:** Reward frequency depends heavily on heso access and hidden reel weighting; long idle gaps and jackpot chains can alternate without a designed rhythm.
++
++    **Root cause:** Nat 20 alone contributes an average 1.25 percentage points per launch. Out adds another 1 point per resolved die (`:64`, `:78`), giving a rough 44-launch charge budget before overshoot and other pockets. That is approximately 222s at .2 drops/s, but 44s at one manual drop/s. Reel generation (`:66`) is heavily weighted: before the forced triple, pair probability is `.34 + .66×.625 = .7525`; after the 12% override it is 78.22%. Triple probability is `.12 + .88×(.34×.25 + .66/16) = 23.11%` per spin. Seven Nat 1s fill pity (105 points, then reset), averaging 140 launches; every Nat 1 already opens tulips for 8s (`:64`), so full pity offers only two extra seconds of duration.
++
++    **Prescribed fix:** Expose the four reel symbols and weights as one documented tuning table; log heso hits, queued spins, Fever entries, and pocket shares during a ten-minute local review. Keep seven Nat 1s and reset-to-zero to honor SPEC; distinguish full pity with a 10s labeled bloom and protect it from shorter timers. Tune reel weights only after launch/pocket fixes, against the targets above. Specify whether zero-coin Nat 1 catches still add ordinary pocket charge; current code does, and that is a defensible consolation rule rather than a proven bug.
++
++12. **P2 polish — collision safeguards are incomplete, but broad tunneling claims are not supported.**
++
++    **Symptom:** Rare grazing pin misses or degenerate overlaps remain possible; long frame stalls slow simulation relative to wall-clock Fever timers.
++
++    **Root cause:** Pin collision is endpoint overlap only and ignores `ds<=.01` (`:73`). At the current 1250 cap and 240Hz collision substeps (`:106`), motion is at most 5.21px per step versus a 42px expanded pin diameter. That is strong protection against direct pin tunneling and the 60–75px pocket bands; it is not a swept-collision proof for a shallow grazing chord. Collision response can also increase speed until the next step's cap. Frame delta is truncated to .05s while Fever/reels/bloom use `performance.now()` (`:52`, `:82`, `:106`).
++
++    **Prescribed fix:** Use swept circle-versus-pin time of impact where motion can cross a pin, and a deterministic separation normal for coincident centers. At minimum test tangent, head-on, coincident, and high-speed launch contacts. Use one gameplay clock for physics, Fever, reels, and bloom; pause that clock on hidden-tab suspension because offline progress is cut. Keep the fixed step. Do not label 60fps as passed without recording frame times.
++
++13. **P2 polish — periodic HUD reconstruction is avoidable churn and disrupts interaction.**
++
++    **Symptom:** Upgrade buttons are replaced during interaction, and repeated allocation competes with effects at higher throughput. Keyboard focus on an upgrade can be lost.
++
++    **Root cause:** `updateUi()` calls `renderCards()` about every 150ms, replacing `innerHTML` and handlers (`:102`, `:104`, `:106`). Die trails allocate objects and shift arrays per physics substep; dice drawing allocates points and gradients per frame (`:71`, `:93`). Particle/popup pools are bounded correctly, but the research's “zero per-frame GC spikes” is not established by that alone.
++
++    **Prescribed fix:** Create cards once and update text, disabled state, and classes in place; preserve focus and pointer targets. Use fixed-size trail buffers if profiling identifies allocation pressure. Measure a 60s Fever run at 8 and 24 active dice, reporting median/p95 frame time and console errors. Defer broader optimization until that evidence exists.
++
++### SPEC acceptance reconciliation
++
++| Acceptance check | Evidence and verdict | Required closure |
++| --- | --- | --- |
++| Zero console errors; drop, bounce, land, pay | **Partial.** Captures show earned currency/logs; source implements input, restitution .52, and single removal/payout paths (`:64`, `:70–79`, `:105`). No fresh console trace; required crown launch fails. | Fix bugs 1/4; exercise manual and auto launches while recording console output. |
++| Heso → animated reels → match → Fever; visible transformation; attacker ×10 | **Partial.** Code connects these events, pair and triple logic exist; Fever capture shows tint/rays/LEDs/counter. Reel animation is digit substitution, not scrolling. Busy spins are dropped. Attacker formula uses ×10 on top of Fever's global ×2 and Nat 20's optional ×5 (`:70`, `:77`). | Deterministic cases for heso, pair, triple, queued hit, and attacker. A face-10 attacker at Base 1, normal multiplier 1, during Fever must pay 200; Nat 20 must pay 2000. Verify lifecycle and geometry fixes. |
++| Four purchasable upgrades; scaled costs; bulk pills; /sec | **Source-supported, runtime unverified.** All cards, growth factors 1.6/1.8/2.2/2.5, bulk logic, and rolling five-second income exist. Right rail cannot be judged from these cropped captures. | Exercise each purchase and bulk boundary; fix cap/bulk deltas, fractional rate, and HUD replacement. |
++| Distinct Nat 20 and Nat 1 feedback | **Partial/fails full recipe.** Labels, crit gradient, cracks, pity, payout multipliers and launch-time gauge effects exist; actual hit-stop, local starburst, and landing pop do not. | Force both outcomes and verify amounts, charge, bloom duration, frozen coordinates, mesh, and catch animation. |
++| 60fps with 8+ dice and Fever | **Unverified.** 120Hz fixed updates with two collision substeps, rAF, cached board, 160 particles, and 30 popups are implemented (`:59`, `:85–91`, `:106`). A screenshot cannot establish fps. | Profile at 8 and 24 dice after fixes, on a named desktop/browser, with frame-time and error evidence. |
++
++Other contract details: there are **124 pins**, within the 120–180 target, and curved rather than triangular-grid placement, although the arcs are formula-generated rather than individually flow-tuned (`:55–57`). Pin hit lifetime is .07s and ripple .22s; popups last .72s with ease-out/punch (`:62`, `:73`, `:81`, `:99`). A single global bulk selector can control all four cards; four duplicated selectors are unnecessary. The 1.5s ordinary spin and 2.9s Reach are a research-approved extension, not inherently a timing defect. Starting coins, heso ×1.5, tulip ×3, center out ×.15, and flat reel bonus are implementation choices not fully specified in the contract and need explicit tuning ownership. Material tiers, windmills, prestige, saves, offline earnings, audio, settings, and mobile are not release blockers for this throwaway v0. Settings/accessibility toggles remain TODO per SPEC; this review does not expand the implementation scope to add them.
++
++## 2. Art direction corrections
++
++Ranked by visual impact. **The current art is below the research target.** Baseline reads as sparse bright beads and thin outlined widgets inside a flattened rectangle. Fever adds a burgundy wash and spokes but leaves the same weak mechanism silhouettes. The issue is not a missing texture pack: the specified procedural style could work if geometry, contrast, and motion were executed coherently. No raster assets are requested or produced in this pass.
++
++1. **Restore cabinet proportions and a readable playfield first.**
++
++   Research §1 asks for an arched parlor silhouette and §4 for a full-height center stage. Implement bug 2 before polishing details. Replace the 55-radius rounded rectangle (`index.html:86`) with a domed path: start `(28,770)`, rise to `(28,210)`, cubic to `(310,24)` via `(28,70),(130,24)`, cubic to `(592,210)` via `(490,24),(592,70)`, descend to `(592,770)`, close along the base. Use outer 14px `#5C3B0B`, middle 5px `#A8782F`, inner 1.5px `#E5B44B` strokes. Put the left-to-crown launch guide inside this frame as two rails separated by 40px. Keep all functional geometry inside the silhouette. Research did not specify viewport minima, aspect preservation, or physical screen size; those omissions allowed the most damaging visual regression.
++
++2. **Make the board a routed machine rather than several decorative dotted loops.**
++
++   The baseline shows conspicuous repeated ellipses with empty gaps around a small rectangular reel box. Research §1 asked for dense crown, asymmetric shoulder streams, funnels, and a dominant center mechanism. Preserve the current 124-pin budget, but author 28 crown pins, 32 left-shoulder pins, 28 right-shoulder pins, 16 center/heso guide pins, and 20 lower/tulip pins. Crown occupies x=140–545/y=105–205 below the guided launch exit; left shoulder x=85–220/y=230–530; right shoulder x=410–550/y=210–520. Reserve x=205–415/y=275–400 for the bezel. Route the remaining center pins around its edges into the heso lip; stagger lower pins toward the two tulip mouths. Maintain at least 44px center spacing along intended passable corridors for a 30px die and 12px pin collider; use closer pairs only as explicit deflectors. Break repeated arc spacing with authored offsets of 6–12px, not per-frame random layout. Review a trajectory heatmap before locking locations. Research supplied anatomy and reference images but no playable coordinate plan, aperture clearance, or expected route shares.
++
++3. **Restore material hierarchy and stop spending brightness on every static pin.**
++
++   Research §5 reserves high luminance for active events; the captures instead make every pin a bright cream dash while the mechanisms lack depth. Keep shell `#080B16`, panel `#0E152B`, board radial center `#141C38` to rim `#0B0F1E`. Draw each pin at circular radius 6 after uniform scaling: outer `#5C3B0B`, body `#B98B37`, one 1.25px `#FFF4C2` glint offset (-1.5,-1.5); use `#E5B44B` for active brass highlights. Hit overlay white decays over 70ms; ripple radius 6→22 over 220ms. Use neon only for channel, active mouth, and current event: 10px/.15 alpha, 5px/.35, 2px/.9 with a white-tinted core. Heso uses `#22E5FF`; tulips `#FF2E93`; jackpot `#FFD026`. Do not outline the entire machine with equal-strength glow. Existing `neonPath()` is useful but is applied only to the launch stroke (`:84–86`); the other important features are plain strokes. Research's “below 45% luminance” has no measurement definition and conflicts with large bright pin glints; the explicit sizes above resolve that ambiguity.
++
++4. **Rebuild the D20 mesh as a coherent polyhedron, not a spoked token.**
++
++   The Fever capture's dice are small, flattened cream webs; there is no legible central face. Research §3 explicitly requires an inverted central triangle, 6–9 peripheral facets, and 24–32px readability. Use radius 17 in board space; target a 24px minimum rendered diameter at the supported desktop minimum. Set outer vertices at angles -90°+60°i, and inner inverted triangle vertices `(-.52r,-.30r),(.52r,-.30r),(0,.60r)`. Triangulate the ring between them without edges crossing the center face; rotate all nine vertices together. Use flat facet colors `#FFF1D6`, `#F5E6C8`, `#DDC59D`, `#B88C58`, lit from normalized (-.6,-.8), edges `#1A1412` at 1.25px. Draw only the center numeral, 13px bold Consolas in `#8B0E24`, with a damped angle capped at ±22° independent of mesh rotation. At catch snap it upright. Replace seven equally tinted trail dots with a seven-position tapered ribbon alpha .45→0 and width 7→0. Research did not provide facet topology, numeral safe bounds, or a tested screen-scale example; define and validate those before material tiers. Keep metal/gem progression out of v0.
++
++5. **Give heso, reels, tulips, and attacker distinct physical depth.**
++
++   Research §1's octagonal bezel, hinges, cup, and vault are currently a rounded rectangle, thin cyan arc, pink polygons, and labeled line (`:87–95`). Chamfer the 210×125 reel bezel by 16px, add 8px dark-brass extrusion below/right, and preserve three 48×60 reel windows. Add the four 6px-radius queue orbs at x=280/300/320/340, y=389. Put a dark cyan fill inside the heso cup and brass guide pins at `(278,405)` and `(342,405)` sharing the intake definition. Give tulips visible 5px hinge discs and open them by 40° over 180ms with a 10% overshoot settling by 260ms; do not snap booleans directly to poses. Keep attacker opening bounds x=220–400, y=665–720: sealed door with alternating 8px dark/gold chevrons, then slide door upward 45px over 180ms to expose the gold cavity and downward arrow. Draw side cups x=45–150 and 470–575 at y=735–775, with cyan/gold trim and 14px labels. Move DROP below the cabinet rather than covering the left slot. Research omitted shared collision/render shapes and numeric spring parameters; these durations and dimensions close that gap.
++
++6. **Stage Fever as a transformation, with its total clear of the reels and heso.**
++
++   The Fever capture puts `FEVER WIN +1.13K` over the reel bay/heso while subdued rays span the board. The attacker looks narrower when open. Research §2 calls for anticipation, impact, and cascade; the code mostly adds a wash. Render in this order: board background, Fever rays, static hardware/pins, animated mechanisms, dice/trails, local hit effects, payout labels, banners. Current tint/rays cover cached pins as well (`:98`), reducing hardware contrast. Interpolate board background to `#2A0810` over 180ms; put twelve alternating gold/white rays at alpha .14/.06 behind hardware, rotating one turn per 12s. Deploy 55×22 gold wings from both bezel sides over 180ms and open both tulips plus attacker. Place the win total on a dedicated dark backing at x=310/y=220, 38px gold, with a 14px `FEVER · GLOBAL ×2` label; reserve y=275–477 for reels/heso. Show `ATTACKER ×10` at its own mouth, rather than borrowing research's illustrative ×20 badge without explaining the multipliers. Retrigger 1→1.18→1 counter punch over 200ms on every attacker intake; `.bigwin.show` currently animates only on state entry (`:14`, `:104`). Attach 40 LED bulbs to the actual frame path, one chase step per 62.5ms, with no repeated full-board strobe. Ordinary Fever dice get warm gold facets; Nat 20 alone gets prismatic facets. Research gave a strong emotional target but did not reserve overlay space or define how cumulative totals coexist with the active target.
++
++7. **Make Reach and reel animation visibly mechanical.**
++
++   Digit substitution every 55ms (`:97`) looks like debug text, not spinning reels. Clip a vertical symbol strip inside each 48×60 window and move it at 1200px/s, decelerating into the existing 0.7/1.1/1.5s locks with 140ms overshoot. Once the first two matching symbols lock, extend only the third by 1.4s, apply the research's 65% outer vignette while keeping the reel bay undimmed, move crimson/amber beams inward, and move bezel brackets inward 8px. Display `CHANCE` at y=250, 24px, and keep already locked symbols readable. The research specified most of this adequately; it was omitted rather than under-specified. Do not add the optional high-roll-proximity Reach trigger until the basic lock-driven sequence works.
++
++8. **Tie special-roll and payout effects to the die, not just the screen.**
++
++   For Nat 20 draw eight 24→42px spikes behind the die for 350ms, alternating `#FF2E93/#FFD026/#22E5FF`, with a 2px white rim; retain the 900ms `CRIT 20!` banner and corrected 80ms hit-stop. For Nat 1, limit ±3px horizontal glitch to 140ms, retain crimson fractures, and emit six violet/crimson motes (`#672C75/#FF2A4B`) over 300ms. Use the 120ms catch pop from bug 8. Standard payouts: white; heso/tulip: `#22C55E`; side-slot bonus: cyan; crit/attacker: gold. Drift 42px over 650ms with .7→1.15→1 scale. Coalesce simultaneous same-pocket labels within 100ms during Fever. The current amount>100 threshold (`:69`) colors large ordinary payouts gold and weakens event meaning. Research largely specified these timings; implementation fell short.
++
++9. **Polish HUD hierarchy at a supported desktop viewport and remove dead visual weight.**
++
++   The captures show a readable logo and currency but cramped fine print; the right rail is not available for visual judgment. From CSS, card descriptions are only 10px and level badges 9px (`:15`), below research's 11px secondary text. Use a 64px header, 32px currency, 13px income, 12px labels, 11px stat deltas, and 12px level badges; keep tabular numerals. Use a desktop grid with left 220px, center flexible (minimum 496px), right 340px and 12px gutters, then apply the aspect-preserving board viewport inside it. Keep DICE as the active category; replace three disabled pseudo-tabs with one muted `More systems after prototype` line. Cards use 44px icon, flexible text, 88px price; cost buttons 44px high, emerald `#10B981` with `#031C15` ink, locked `#3B1E2A` with `#A66D80`. Put level badges inside the icon column to avoid title wrapping. Show current auto rate and locked state at its existing control; do not add another telemetry panel. Research's 22/44/34 percentages leave no gutter budget and conflict with SPEC's 20/center/30; explicit minimums and overflow behavior are the missing layout contract.
++
++## 3. What to keep
++
++- The indigo/brass/cyan palette and localized magenta tulips are a usable foundation; retain the tokens and correct their hierarchy.
++- The 124-pin curved field is a better starting point than a uniform Plinko grid. Preserve its asymmetric intent while making the routes physical.
++- The single-file Canvas/HTML split, static board cache, fixed-step loop, and bounded particle/popup pools suit a throwaway prototype.
++- Five-roll history, explicit pity progress, coin formatting, affordability colors, and the existing upgrade cost summation support readable incremental play.
++- Nat 1 offers progress instead of only loss; Nat 20 combines payout and charge. Preserve those roles while fixing their timing and feedback.
++- Fever already has a recognizable burgundy/gold state, visible cumulative win, and distinct attacker multiplier. Rebuild its staging around that foundation after launch and geometry are correct.
+
+hook: PostToolUse
+hook: PostToolUse Completed
+codex
+The review draft is written. It separates confirmed defects from unverified acceptance checks and includes implementable geometry, palette, and timing corrections. The progression analysis also shows that early Base upgrades are much stronger than Multiplier purchases, while a hidden Fever auto-drop fallback can make buying the first Auto upgrade reduce launch speed.
+hook: PreToolUse
+hook: PreToolUse Failed
+exec
+"C:\\windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$source=Get-Content -Raw -Encoding utf8 index.html; $review=Get-Content -Raw -Encoding utf8 docs/REVIEW.md; git status --short; Get-Item docs/REVIEW.md | Select-Object FullName,Length; Select-String -Path docs/REVIEW.md -Pattern '"'124|120–180|pin budget'" in C:\Users\Crimson\Projects\pachinko-d20
+ succeeded in 967ms:
+?? .railway-ids.json
+?? astra-review.log
+?? docs/
+?? review-brief.md
+
+FullName                                              Length
+--------                                              ------
+C:\Users\Crimson\Projects\pachinko-d20\docs\REVIEW.md  34004
+                                                            
+                                                            
+                                                            
+
+
+
+apply patch
+patch: completed
+C:\Users\Crimson\Projects\pachinko-d20\docs\REVIEW.md
+diff --git a/docs/REVIEW.md b/docs/REVIEW.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..f2d2d0c60b5cc20e99b526f50b4a322fe666b01a
+--- /dev/null
++++ b/docs/REVIEW.md
+@@ -0,0 +1,176 @@
++# Pachinko D20 — prototype art and gameplay review
++
++Review scope: documentation only. Evidence: `index.html`, `SPEC.md`, `research/visual-research.md`, and the supplied real-browser `captures/verify-baseline.png` and `captures/verify-fever.png`. Code citations below refer to the reviewed file's line numbers. No implementation, generated art, or other project files were changed. Handoff files are deliberately outside this pass.
++
++**Verdict: the prototype does not yet prove its central fantasy.** The owner-confirmed launch failure makes the crown decorative. The art copies palette tokens and component names but misses the research's geometry, material hierarchy, mechanical staging, and readable dice. The Fever capture demonstrates a state change, not a successful end-to-end heso-to-jackpot acceptance run.
++
++This is a source and capture review, not a fresh runtime or performance certification. The captures are 764 × 429 and omit the right rail and lower left controls; absence from these images is not evidence those components do not exist. Numerical estimates below are analytical, not measured playtest outcomes. Priorities are P0 blocker, P1 major, and P2 polish. All proposed coordinates use the existing 620 × 800 board space unless explicitly marked CSS pixels.
++
++## 1. Bug register
++
++1. **P0 blocker — launch cannot reach the crown; the painted channel has no physics.**
++
++   **Symptom:** Dice climb into the left shoulder and return down that side. The upper board cannot perform the promised launch/crown/scatter sequence. The Fever capture's cluster on the left and repeated left-slot log entries are consistent with this, though a still image cannot establish a distribution.
++
++   **Root cause:** `launch()` starts at `(54,690)` with `(vx,vy)=(110,-1120)` (`index.html:64`). Ignoring collisions, gravity 1400 gives a rise of `1120²/(2×1400)=448`, apex `y=242` at 0.8s and `x≈142`. Semi-implicit integration makes the rise slightly smaller. Crown pins occupy approximately y=47–140 (`:56`). The decorative Bézier ends at `(245,52)` (`:86`), but physics contains only rectangular walls, ceiling, and pin circles (`:71–73`): no channel constraint or return bumper. Earlier pin collisions further spoil the intended ascent. The vector speed cap of 1250 (`:71`) means even an arbitrarily large replacement `vy` is clipped; a purely vertical 1250 launch rises only about 558px, to y≈132, before discrete-step loss.
++
++   **Prescribed fix:** Treat launch as a distinct guided phase. Use an initial speed of 1450px/s and raise the launch-phase speed ceiling to 1600; retain gravity 1400 and the field ceiling of 1250 after release. The unguided lower bound to reach y=60 is `sqrt(2×1400×630)≈1328px/s`, so 1450 provides useful margin. Build a 40px-wide collision guide around a centerline from `(54,690)` through the left rim to `(245,52)`, then across the crown to a release point near `(350,65)`. Integrate tangential motion with gravity projected onto the guide; suppress field-pin/pocket contact until release. At release, use the guide tangent pointing right/down, then normal gravity and pin collisions. Place a physical return bumper near `(540,105)`, radius 22, restitution 0.55, and keep crown pins below the travel corridor so they are struck on descent. The rendered rails must share this geometry. Validate 100 launches: every die exits above y=90; first field contacts include crown pins; both shoulders and the center receive dice. Do not accept a speed-only patch.
++
++2. **P1 major — board and dice are nonuniformly stretched; desktop controls can be clipped.**
++
++   **Symptom:** In both captures the cabinet is a wide, flattened tray, pins are horizontal gold beads, tulips are slits, and Fever dice resemble tiny flat chips. The right upgrade rail is off-image. The visual failure is structural before it is decorative.
++
++   **Root cause:** `resize()` independently assigns `sx=W/620` and `sy=H/800` (`:85`), and all board geometry uses those scales (`:98`). A roughly 540 × 336 stage gives sx≈0.87 and sy≈0.42: a 30px die becomes roughly 26 × 13px. CSS uses a 1100px app minimum, a 540px stage minimum plus side rails, and hidden page overflow (`:9–14`); SPEC calls for a 1280px desktop minimum. The canvas receives the stage's border-inclusive bounding rectangle as an explicit CSS size (`:85`), also producing a small clipping/measurement discrepancy.
++
++   **Prescribed fix:** Use one scale `min(contentWidth/620,contentHeight/800)` and center the board with explicit offsets; apply those offsets to board-attached HTML overlays too. Use content-box dimensions and a ResizeObserver, rebuilding the static cache only when size/DPR changes. Set the desktop design minimum to 1280px, allow scrolling below it, and establish a minimum board viewport height of 640 CSS px instead of flattening the board. Verify 1280×800, 1440×900, and a short desktop window; preserve circular pins, hexagonal dice, reachable controls, and no reinitialization of active dice on resize. Mobile layout remains cut.
++
++3. **P1 major — hit-stop does not stop dice and prolongs the flash.**
++
++   **Symptom:** Nat 20 and Fever lack the intended decisive frozen impact; their flash can linger while dice continue moving.
++
++   **Root cause:** The loop runs both `physics(FIX/2)` calls before `update()` checks `state.hitStop` (`:80`, `:106`). The early return freezes effect decay and auto-launch accumulation, not physics. `state.flash` also does not decay during that return (`:83`); Fever initializes it to .16, with up to .85 full-screen white (`:68`, `:99`).
++
++   **Prescribed fix:** Gate physics and gameplay simulation before stepping, using an 80ms real-time freeze deadline. Continue rendering and decay the presentation flash independently over 60ms from alpha .85 to zero; shake 6px decaying to zero over 200ms. Do not accumulate a physics catch-up burst during the freeze. Confirm die coordinates remain constant throughout the 80ms and normal pin hits never stop the simulation.
++
++4. **P1 major — pocket contact does not match visible mouths or entry direction.**
++
++   **Symptom:** A die can vanish before visibly entering heso, be caught while rising through a tulip/attacker, or pass through the reel cabinet. The open attacker becomes a thinner line rather than a generous opening. Side-slot payouts occur in largely unmarked space.
++
++   **Root cause:** Heso checks center position inside y=410–470, although its drawn cup is around y=430–477 (`:75`, `:89`). Tulip and attacker checks use broad rectangular volumes with no downward-velocity or crossing requirement (`:76–77`); their drawings do not share collision geometry (`:90`, `:94–95`). The attacker visual shrinks from height 35 to 15 when open, while its trigger is 65px tall. Bottom payout classification uses x<150 or x>470 at y>755, while only labels mark side slots (`:78`, `:90`). The reel bezel and closed shutter have no collision surfaces. Closed tulips never catch, despite research §1 describing a narrow closed aperture; SPEC does not resolve this distinction.
++
++   **Prescribed fix:** Define each mouth once for both drawing and collision. Use downward swept crossing of a mouth segment, followed by a 120ms catch state, and exclude guided launch dice. Set heso lip y=430, x=279–341; open tulips y=570, x=95–190 and 430–525; attacker y=665, x=220–400; bottom segments y=755, split at x=150 and 470. Expand endpoint tests by die radius only where a funnel physically guides the die. Add collision surfaces around the reel bezel and sealed shutter, and aligned guide pins. For this v0 prescribe sealed tulips with no intake until bloom; explicitly distinguish that simplification from research's narrow closed catch. Verify approach from above, below, and the side, and exactly one payout per die.
++
++5. **P1 major — heso hits during a spin silently lose their reel reward.**
++
++   **Symptom:** Several successful heso catches can pay coins but produce only one spin, making increased throughput less rewarding.
++
++   **Root cause:** `resolveDie()` always calls `spinReels()`, which immediately returns if already spinning (`:66`, `:70`). There is no queue, even though research §1 specifies four horyū queue orbs. A Reach spin lasts 2.9s instead of the ordinary 1.5s (`:82`), enlarging the loss window.
++
++   **Prescribed fix:** Add four queued spin credits in addition to the active spin; consume one on completion. Show four orbs below the reels. When full, explicitly convert further heso spin credits into +8 percentage points of charge in addition to the normal heso payout charge, with a `QUEUE FULL +8%` message. Preserve the normal 0.7/1.1/1.5s lock sequence and documented 1.4s Reach extension. Reach should become visible only once two matching reels have actually locked, not from preselected targets at spin start (`:66`, `:97`).
++
++6. **P1 major — Fever lifecycle has order-dependent resets, ineffective recharge, and shrinking gate timers.**
++
++   **Symptom:** A payout at Fever expiry can accidentally start another Fever; attacker “mini gauge bumps” cannot visibly matter; a new triple extends the timer and resets the win total; a pair can close tulips before Fever ends.
++
++   **Root cause:** `startFever()` sets charge to 1, extends `max(oldEnd,now)+20s`, and clears `feverWin` (`:68`). Charge stays saturated during Fever. Physics resolves payouts before `update()` clears an expired Fever (`:70`, `:83`, `:106`). Thus the first post-expiry payout can see charge≥1 and restart before cleanup. `finishReels()` assigns `tulipUntil=now+8000` without taking the maximum (`:67`), potentially shortening a 10s pity bloom or 20s Fever bloom. The ordinary +3% attacker charge is clipped at 1 (`:70`, `:77`).
++
++   **Prescribed fix:** Process state transitions before payouts. Use an explicit normal/Fever state and a separate next-Fever charge. Enter Fever for exactly 20s, reset next-charge to zero, and accumulate attacker +3% there. During active Fever, triples grant their reel bonus and +50% next-charge without extending the timer or erasing the win total. At expiry, restore normal state, then evaluate earned next-charge once. Tulips stay open whenever Fever is active; all temporary bloom updates use `max(existing,requested)`. Test expiry with a same-step landing, a triple during Fever, a pair during pity bloom, and expiry with/without full next-charge. These are prescribed resolutions of behavior the contract leaves ambiguous.
++
++7. **P1 major — Fever automation contradicts its toggle and can get slower after an upgrade.**
++
++   **Symptom:** Fever launches dice with AUTO OFF at rate level zero; buying the first auto level removes that behavior. With AUTO ON, first-level Fever rate is only .8/s, slower than the free 1.5/s before buying it.
++
++   **Root cause:** `update()` has a special `isFever() && autoRate()===0` branch launching at 1.5/s regardless of `state.auto`; bought automation uses `.2×level×4` and respects the toggle (`:80`). Neither the fallback nor its reversal is in SPEC.
++
++   **Prescribed fix:** Follow the contract: automatic rate is `0.2×level×(Fever?4:1)` only when AUTO is ON. Keep manual launches available during Fever. At level zero, the toggle reads `LOCKED — BUY AUTO`; after purchase, expose the current rate beside it. Do not silently activate the toggle. If a guaranteed early cascade is desired later, make it an explicit bonus mechanic with its own rule, rather than a hidden zero-level exception.
++
++8. **P1 major — landing resolution and special-roll spectacle are incomplete.**
++
++   **Symptom:** Dice disappear instantly on catch; payout labels do not show the rolled face; Nat 20 has a banner/flash but no local prismatic starburst. Nat 1 has a launch-time shake but no dedicated catch treatment.
++
++   **Root cause:** `resolveDie()` immediately marks the die dead and `physics()` removes it (`:70`, `:79`). `award()` only includes the pocket label and payout (`:69`); the roll log carries the face separately. `drawD20()` supplies a gradient for crits but no starburst, uses a 500ms Nat 1 glitch deadline (`:64`, `:93`), and does not render a coherent rotating facet mesh. The inner triangle stays fixed while only outer vertices rotate; spokes cross the central number face. The numeral remains within ±22°, but its rotation is the clamped negative mesh angle rather than a damped upright transform.
++
++   **Prescribed fix:** On catch, disable collisions and store a presentation snapshot for 120ms; snap numeral to 0°, scale 1→1.25→1, then remove it and show `D20 18 · HESO +27` (actual computed payout). Keep exactly one award event. Add the local Nat 20 starburst and Nat 1 treatment specified in art corrections 4 and 8. Do not reroll the assigned outcome when adding cosmetic tumbling.
++
++9. **P2 polish — cap upgrades exceed the simulation budget; bulk descriptions misstate the purchase.**
++
++   **Symptom:** Dice Cap can grow without bound; ×10/MAX buttons quote a bundle while the descriptive delta still describes one level.
++
++   **Root cause:** `diceCap()` is `8+2×level` without a maximum (`:52`), whereas SPEC budgets approximately 25 active dice. Costs correctly use ceil-rounded per-level geometric growth and sum each level (`:100–101`); ×10 is all-or-nothing and MAX is limited to 999 levels per quote. Descriptions ignore quoted quantity (`:47–50`, `:102`). Global Multiplier is additive +0.10 per level, a reasonable interpretation of SPEC's +10%, not a demonstrated arithmetic defect.
++
++   **Prescribed fix:** Cap at 24 (eight +2 purchases), show `MAX LEVEL`, and clamp bulk quotes to remaining levels. Use quote quantity in every resulting-stat description. Keep all-or-nothing ×10 behavior and label it as such. Verify exact affordability, zero-affordability MAX, intermediate ceil rounding, and the last cap level. Do not report geometric cost math as broken: it is implemented correctly for these ordinary cases.
++
++10. **P2 polish — displayed income conceals low growth, while early economy choices are poorly separated.**
++
++    **Symptom:** A useful fractional income can appear as `+0 / sec`; the first auto upgrade is visibly slow, the multiplier is dominated by Base early, and reel bonuses can dwarf normal play.
++
++    **Root cause:** The rolling five-second sum is correct, but `fmt()` floors every value below 1000 (`:53`, `:104`). Starting coins are 25; Base costs 12 then 20, Auto 45, Multiplier 80, Cap 120 (`:45–50`). Base's first purchase doubles payouts for 12; multiplier's first purchase adds 10% for 80. A reel pair awards a fixed 250×global multiplier independent of Base (`:67`).
++
++    **Prescribed fix:** Display income to one decimal below 100/s. Keep the first Base purchase immediate, label Auto as “one die every 5s” at level one, and teach that it must be switched on. After fixing board flow, measure first Auto purchase and first Fever rather than balancing against the left-slot defect. Initial playtest targets: first earned purchase within 15s, first Auto within 30s of active dropping, and first Fever in 45–90s of active play. Scale the reel bonus to `25×baseValue×globalMult` rather than flat 250, then retest. Make no stronger pacing claim until pocket frequencies are measured.
++
++    **Analytical baseline:** Uniform faces with Nat 1=0 and Nat 20×5 yield expected face value `(2+…+19+100)/20=14.45`. A left-slot-only level-zero die therefore averages 7.225 coins; after first Base, 14.45. Spending 12 from 25 leaves 13, so the remaining 32 toward Auto is roughly 2.2 mean left-slot payouts at Base 2, with large roll variance. At Base 2 and Auto .2/s, left-slot-only expected gross income is 2.89/s, and the next rate level costs 81 (~28s at that income, ignoring manual drops/Fever). Cap has little value at that rate unless dice linger unusually long. These are explanatory estimates, not expected completion times.
++
++11. **P2 polish — Fever and pity frequency lack a stable pacing contract.**
++
++    **Symptom:** Reward frequency depends heavily on heso access and hidden reel weighting; long idle gaps and jackpot chains can alternate without a designed rhythm.
++
++    **Root cause:** Nat 20 alone contributes an average 1.25 percentage points per launch. Out adds another 1 point per resolved die (`:64`, `:78`), giving a rough 44-launch charge budget before overshoot and other pockets. That is approximately 222s at .2 drops/s, but 44s at one manual drop/s. Reel generation (`:66`) is heavily weighted: before the forced triple, pair probability is `.34 + .66×.625 = .7525`; after the 12% override it is 78.22%. Triple probability is `.12 + .88×(.34×.25 + .66/16) = 23.11%` per spin. Seven Nat 1s fill pity (105 points, then reset), averaging 140 launches; every Nat 1 already opens tulips for 8s (`:64`), so full pity offers only two extra seconds of duration.
++
++    **Prescribed fix:** Expose the four reel symbols and weights as one documented tuning table; log heso hits, queued spins, Fever entries, and pocket shares during a ten-minute local review. Keep seven Nat 1s and reset-to-zero to honor SPEC; distinguish full pity with a 10s labeled bloom and protect it from shorter timers. Tune reel weights only after launch/pocket fixes, against the targets above. Specify whether zero-coin Nat 1 catches still add ordinary pocket charge; current code does, and that is a defensible consolation rule rather than a proven bug.
++
++12. **P2 polish — collision safeguards are incomplete, but broad tunneling claims are not supported.**
++
++    **Symptom:** Rare grazing pin misses or degenerate overlaps remain possible; long frame stalls slow simulation relative to wall-clock Fever timers.
++
++    **Root cause:** Pin collision is endpoint overlap only and ignores `ds<=.01` (`:73`). At the current 1250 cap and 240Hz collision substeps (`:106`), motion is at most 5.21px per step versus a 42px expanded pin diameter. That is strong protection against direct pin tunneling and the 60–75px pocket bands; it is not a swept-collision proof for a shallow grazing chord. Collision response can also increase speed until the next step's cap. Frame delta is truncated to .05s while Fever/reels/bloom use `performance.now()` (`:52`, `:82`, `:106`).
++
++    **Prescribed fix:** Use swept circle-versus-pin time of impact where motion can cross a pin, and a deterministic separation normal for coincident centers. At minimum test tangent, head-on, coincident, and high-speed launch contacts. Use one gameplay clock for physics, Fever, reels, and bloom; pause that clock on hidden-tab suspension because offline progress is cut. Keep the fixed step. Do not label 60fps as passed without recording frame times.
++
++13. **P2 polish — periodic HUD reconstruction is avoidable churn and disrupts interaction.**
++
++    **Symptom:** Upgrade buttons are replaced during interaction, and repeated allocation competes with effects at higher throughput. Keyboard focus on an upgrade can be lost.
++
++    **Root cause:** `updateUi()` calls `renderCards()` about every 150ms, replacing `innerHTML` and handlers (`:102`, `:104`, `:106`). Die trails allocate objects and shift arrays per physics substep; dice drawing allocates points and gradients per frame (`:71`, `:93`). Particle/popup pools are bounded correctly, but the research's “zero per-frame GC spikes” is not established by that alone.
++
++    **Prescribed fix:** Create cards once and update text, disabled state, and classes in place; preserve focus and pointer targets. Use fixed-size trail buffers if profiling identifies allocation pressure. Measure a 60s Fever run at 8 and 24 active dice, reporting median/p95 frame time and console errors. Defer broader optimization until that evidence exists.
++
++### SPEC acceptance reconciliation
++
++| Acceptance check | Evidence and verdict | Required closure |
++| --- | --- | --- |
++| Zero console errors; drop, bounce, land, pay | **Partial.** Captures show earned currency/logs; source implements input, restitution .52, and single removal/payout paths (`:64`, `:70–79`, `:105`). No fresh console trace; required crown launch fails. | Fix bugs 1/4; exercise manual and auto launches while recording console output. |
++| Heso → animated reels → match → Fever; visible transformation; attacker ×10 | **Partial.** Code connects these events, pair and triple logic exist; Fever capture shows tint/rays/LEDs/counter. Reel animation is digit substitution, not scrolling. Busy spins are dropped. Attacker formula uses ×10 on top of Fever's global ×2 and Nat 20's optional ×5 (`:70`, `:77`). | Deterministic cases for heso, pair, triple, queued hit, and attacker. A face-10 attacker at Base 1, normal multiplier 1, during Fever must pay 200; Nat 20 must pay 2000. Verify lifecycle and geometry fixes. |
++| Four purchasable upgrades; scaled costs; bulk pills; /sec | **Source-supported, runtime unverified.** All cards, growth factors 1.6/1.8/2.2/2.5, bulk logic, and rolling five-second income exist. Right rail cannot be judged from these cropped captures. | Exercise each purchase and bulk boundary; fix cap/bulk deltas, fractional rate, and HUD replacement. |
++| Distinct Nat 20 and Nat 1 feedback | **Partial/fails full recipe.** Labels, crit gradient, cracks, pity, payout multipliers and launch-time gauge effects exist; actual hit-stop, local starburst, and landing pop do not. | Force both outcomes and verify amounts, charge, bloom duration, frozen coordinates, mesh, and catch animation. |
++| 60fps with 8+ dice and Fever | **Unverified.** 120Hz fixed updates with two collision substeps, rAF, cached board, 160 particles, and 30 popups are implemented (`:59`, `:85–91`, `:106`). A screenshot cannot establish fps. | Profile at 8 and 24 dice after fixes, on a named desktop/browser, with frame-time and error evidence. |
++
++Other contract details: there are **119 pins** (20+15+15+15+13+13+14 arc pins plus 14 explicit pins), just below the approximate 120–180 target, and curved rather than triangular-grid placement, although the arcs are formula-generated rather than individually flow-tuned (`:55–57`). The five-pin increase prescribed below is less important than correcting routes. Pin hit lifetime is .07s and ripple .22s; popups last .72s with ease-out/punch (`:62`, `:73`, `:81`, `:99`). A single global bulk selector can control all four cards; four duplicated selectors are unnecessary. The 1.5s ordinary spin and 2.9s Reach are a research-approved extension, not inherently a timing defect. Starting coins, heso ×1.5, tulip ×3, center out ×.15, and flat reel bonus are implementation choices not fully specified in the contract and need explicit tuning ownership. Material tiers, windmills, prestige, saves, offline earnings, audio, settings, and mobile are not release blockers for this throwaway v0. Settings/accessibility toggles remain TODO per SPEC; this review does not expand the implementation scope to add them.
++
++## 2. Art direction corrections
++
++Ranked by visual impact. **The current art is below the research target.** Baseline reads as sparse bright beads and thin outlined widgets inside a flattened rectangle. Fever adds a burgundy wash and spokes but leaves the same weak mechanism silhouettes. The issue is not a missing texture pack: the specified procedural style could work if geometry, contrast, and motion were executed coherently. No raster assets are requested or produced in this pass.
++
++1. **Restore cabinet proportions and a readable playfield first.**
++
++   Research §1 asks for an arched parlor silhouette and §4 for a full-height center stage. Implement bug 2 before polishing details. Replace the 55-radius rounded rectangle (`index.html:86`) with a domed path: start `(28,770)`, rise to `(28,210)`, cubic to `(310,24)` via `(28,70),(130,24)`, cubic to `(592,210)` via `(490,24),(592,70)`, descend to `(592,770)`, close along the base. Use outer 14px `#5C3B0B`, middle 5px `#A8782F`, inner 1.5px `#E5B44B` strokes. Put the left-to-crown launch guide inside this frame as two rails separated by 40px. Keep all functional geometry inside the silhouette. Research did not specify viewport minima, aspect preservation, or physical screen size; those omissions allowed the most damaging visual regression.
++
++2. **Make the board a routed machine rather than several decorative dotted loops.**
++
++   The baseline shows conspicuous repeated ellipses with empty gaps around a small rectangular reel box. Research §1 asked for dense crown, asymmetric shoulder streams, funnels, and a dominant center mechanism. Preserve the current 124-pin budget, but author 28 crown pins, 32 left-shoulder pins, 28 right-shoulder pins, 16 center/heso guide pins, and 20 lower/tulip pins. Crown occupies x=140–545/y=105–205 below the guided launch exit; left shoulder x=85–220/y=230–530; right shoulder x=410–550/y=210–520. Reserve x=205–415/y=275–400 for the bezel. Route the remaining center pins around its edges into the heso lip; stagger lower pins toward the two tulip mouths. Maintain at least 44px center spacing along intended passable corridors for a 30px die and 12px pin collider; use closer pairs only as explicit deflectors. Break repeated arc spacing with authored offsets of 6–12px, not per-frame random layout. Review a trajectory heatmap before locking locations. Research supplied anatomy and reference images but no playable coordinate plan, aperture clearance, or expected route shares.
++
++3. **Restore material hierarchy and stop spending brightness on every static pin.**
++
++   Research §5 reserves high luminance for active events; the captures instead make every pin a bright cream dash while the mechanisms lack depth. Keep shell `#080B16`, panel `#0E152B`, board radial center `#141C38` to rim `#0B0F1E`. Draw each pin at circular radius 6 after uniform scaling: outer `#5C3B0B`, body `#B98B37`, one 1.25px `#FFF4C2` glint offset (-1.5,-1.5); use `#E5B44B` for active brass highlights. Hit overlay white decays over 70ms; ripple radius 6→22 over 220ms. Use neon only for channel, active mouth, and current event: 10px/.15 alpha, 5px/.35, 2px/.9 with a white-tinted core. Heso uses `#22E5FF`; tulips `#FF2E93`; jackpot `#FFD026`. Do not outline the entire machine with equal-strength glow. Existing `neonPath()` is useful but is applied only to the launch stroke (`:84–86`); the other important features are plain strokes. Research's “below 45% luminance” has no measurement definition and conflicts with large bright pin glints; the explicit sizes above resolve that ambiguity.
++
++4. **Rebuild the D20 mesh as a coherent polyhedron, not a spoked token.**
++
++   The Fever capture's dice are small, flattened cream webs; there is no legible central face. Research §3 explicitly requires an inverted central triangle, 6–9 peripheral facets, and 24–32px readability. Use radius 17 in board space; target a 24px minimum rendered diameter at the supported desktop minimum. Set outer vertices at angles -90°+60°i, and inner inverted triangle vertices `(-.52r,-.30r),(.52r,-.30r),(0,.60r)`. Triangulate the ring between them without edges crossing the center face; rotate all nine vertices together. Use flat facet colors `#FFF1D6`, `#F5E6C8`, `#DDC59D`, `#B88C58`, lit from normalized (-.6,-.8), edges `#1A1412` at 1.25px. Draw only the center numeral, 13px bold Consolas in `#8B0E24`, with a damped angle capped at ±22° independent of mesh rotation. At catch snap it upright. Replace seven equally tinted trail dots with a seven-position tapered ribbon alpha .45→0 and width 7→0. Research did not provide facet topology, numeral safe bounds, or a tested screen-scale example; define and validate those before material tiers. Keep metal/gem progression out of v0.
++
++5. **Give heso, reels, tulips, and attacker distinct physical depth.**
++
++   Research §1's octagonal bezel, hinges, cup, and vault are currently a rounded rectangle, thin cyan arc, pink polygons, and labeled line (`:87–95`). Chamfer the 210×125 reel bezel by 16px, add 8px dark-brass extrusion below/right, and preserve three 48×60 reel windows. Add the four 6px-radius queue orbs at x=280/300/320/340, y=389. Put a dark cyan fill inside the heso cup and brass guide pins at `(278,405)` and `(342,405)` sharing the intake definition. Give tulips visible 5px hinge discs and open them by 40° over 180ms with a 10% overshoot settling by 260ms; do not snap booleans directly to poses. Keep attacker opening bounds x=220–400, y=665–720: sealed door with alternating 8px dark/gold chevrons, then slide door upward 45px over 180ms to expose the gold cavity and downward arrow. Draw side cups x=45–150 and 470–575 at y=735–775, with cyan/gold trim and 14px labels. Move DROP below the cabinet rather than covering the left slot. Research omitted shared collision/render shapes and numeric spring parameters; these durations and dimensions close that gap.
++
++6. **Stage Fever as a transformation, with its total clear of the reels and heso.**
++
++   The Fever capture puts `FEVER WIN +1.13K` over the reel bay/heso while subdued rays span the board. The attacker looks narrower when open. Research §2 calls for anticipation, impact, and cascade; the code mostly adds a wash. Render in this order: board background, Fever rays, static hardware/pins, animated mechanisms, dice/trails, local hit effects, payout labels, banners. Current tint/rays cover cached pins as well (`:98`), reducing hardware contrast. Interpolate board background to `#2A0810` over 180ms; put twelve alternating gold/white rays at alpha .14/.06 behind hardware, rotating one turn per 12s. Deploy 55×22 gold wings from both bezel sides over 180ms and open both tulips plus attacker. Place the win total on a dedicated dark backing at x=310/y=220, 38px gold, with a 14px `FEVER · GLOBAL ×2` label; reserve y=275–477 for reels/heso. Show `ATTACKER ×10` at its own mouth, rather than borrowing research's illustrative ×20 badge without explaining the multipliers. Retrigger 1→1.18→1 counter punch over 200ms on every attacker intake; `.bigwin.show` currently animates only on state entry (`:14`, `:104`). Attach 40 LED bulbs to the actual frame path, one chase step per 62.5ms, with no repeated full-board strobe. Ordinary Fever dice get warm gold facets; Nat 20 alone gets prismatic facets. Research gave a strong emotional target but did not reserve overlay space or define how cumulative totals coexist with the active target.
++
++7. **Make Reach and reel animation visibly mechanical.**
++
++   Digit substitution every 55ms (`:97`) looks like debug text, not spinning reels. Clip a vertical symbol strip inside each 48×60 window and move it at 1200px/s, decelerating into the existing 0.7/1.1/1.5s locks with 140ms overshoot. Once the first two matching symbols lock, extend only the third by 1.4s, apply the research's 65% outer vignette while keeping the reel bay undimmed, move crimson/amber beams inward, and move bezel brackets inward 8px. Display `CHANCE` at y=250, 24px, and keep already locked symbols readable. The research specified most of this adequately; it was omitted rather than under-specified. Do not add the optional high-roll-proximity Reach trigger until the basic lock-driven sequence works.
++
++8. **Tie special-roll and payout effects to the die, not just the screen.**
++
++   For Nat 20 draw eight 24→42px spikes behind the die for 350ms, alternating `#FF2E93/#FFD026/#22E5FF`, with a 2px white rim; retain the 900ms `CRIT 20!` banner and corrected 80ms hit-stop. For Nat 1, limit ±3px horizontal glitch to 140ms, retain crimson fractures, and emit six violet/crimson motes (`#672C75/#FF2A4B`) over 300ms. Use the 120ms catch pop from bug 8. Standard payouts: white; heso/tulip: `#22C55E`; side-slot bonus: cyan; crit/attacker: gold. Drift 42px over 650ms with .7→1.15→1 scale. Coalesce simultaneous same-pocket labels within 100ms during Fever. The current amount>100 threshold (`:69`) colors large ordinary payouts gold and weakens event meaning. Research largely specified these timings; implementation fell short.
++
++9. **Polish HUD hierarchy at a supported desktop viewport and remove dead visual weight.**
++
++   The captures show a readable logo and currency but cramped fine print; the right rail is not available for visual judgment. From CSS, card descriptions are only 10px and level badges 9px (`:15`), below research's 11px secondary text. Use a 64px header, 32px currency, 13px income, 12px labels, 11px stat deltas, and 12px level badges; keep tabular numerals. Use a desktop grid with left 220px, center flexible (minimum 496px), right 340px and 12px gutters, then apply the aspect-preserving board viewport inside it. Keep DICE as the active category; replace three disabled pseudo-tabs with one muted `More systems after prototype` line. Cards use 44px icon, flexible text, 88px price; cost buttons 44px high, emerald `#10B981` with `#031C15` ink, locked `#3B1E2A` with `#A66D80`. Put level badges inside the icon column to avoid title wrapping. Show current auto rate and locked state at its existing control; do not add another telemetry panel. Research's 22/44/34 percentages leave no gutter budget and conflict with SPEC's 20/center/30; explicit minimums and overflow behavior are the missing layout contract.
++
++## 3. What to keep
++
++- The indigo/brass/cyan palette and localized magenta tulips are a usable foundation; retain the tokens and correct their hierarchy.
++- The 119-pin curved field is a better starting point than a uniform Plinko grid. Preserve its asymmetric intent while making the routes physical.
++- The single-file Canvas/HTML split, static board cache, fixed-step loop, and bounded particle/popup pools suit a throwaway prototype.
++- Five-roll history, explicit pity progress, coin formatting, affordability colors, and the existing upgrade cost summation support readable incremental play.
++- Nat 1 offers progress instead of only loss; Nat 20 combines payout and charge. Preserve those roles while fixing their timing and feedback.
++- Fever already has a recognizable burgundy/gold state, visible cumulative win, and distinct attacker multiplier. Rebuild its staging around that foundation after launch and geometry are correct.
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Failed
+exec
+"C:\\windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$reviewPath=Join-Path (Get-Location) '"'docs/REVIEW.md'; "'$reviewText=[System.IO.File]::ReadAllText($reviewPath); $reviewText=$reviewText.Replace('"'Preserve the current 124-pin budget, but author','Use a revised 124-pin budget: author'); [System.IO.File]::WriteAllText("'$reviewPath,$reviewText,[System.Text.UTF8Encoding]::new($false)); git diff --stat; git status --short' in C:\Users\Crimson\Projects\pachinko-d20
+ succeeded in 622ms:
+?? .railway-ids.json
+?? astra-review.log
+?? docs/
+?? review-brief.md
+
+codex
+Only [docs/REVIEW.md](C:/Users/Crimson/Projects/pachinko-d20/docs/REVIEW.md) was written.
+
+- Launch needs higher speed, a revised cap, physical guides, and crown interaction.
+- Nonuniform scaling severely distorts the cabinet and dice.
+- Hit-stop, pocket detection, reel queuing, and Fever lifecycle need fixes.
+- Review includes concrete art corrections and every SPEC acceptance check.
+- Performance remains unverified; graft returned no indexed matches (~0 tokens saved, 2 calls).
+hook: Stop
+hook: Stop Completed
+tokens used
+53,936
+Only [docs/REVIEW.md](C:/Users/Crimson/Projects/pachinko-d20/docs/REVIEW.md) was written.
+
+- Launch needs higher speed, a revised cap, physical guides, and crown interaction.
+- Nonuniform scaling severely distorts the cabinet and dice.
+- Hit-stop, pocket detection, reel queuing, and Fever lifecycle need fixes.
+- Review includes concrete art corrections and every SPEC acceptance check.
+- Performance remains unverified; graft returned no indexed matches (~0 tokens saved, 2 calls).
