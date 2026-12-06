@@ -1,0 +1,41 @@
+Implemented the Pass 1 dungeon reskin, staged raid Fever state machine, v2 balance table, and QA telemetry in [index.html](file:///C:/Users/Crimson/Projects/pachinko-d20/index.html) and verified zero leftover neon/forbidden tokens via grep. Next, I am running the headless Chrome verification suite (economy assertions, real heso→reels→triple raid capture, and a 60s auto-drop soak).
+root agent idle; waiting for 1 background task(s) to finish
+Verification is running in headless Chrome (economy checks, real staged raid sequence, screenshots, and 60s soak). I will inspect the results and screenshots as soon as it finishes.
+The headless Chrome verification and 60s soak completed with zero console errors, zero page exceptions, and zero external requests, confirming the exact payout math, 100% reel probability distribution, 400-coin AUTO gate, and full real heso→reels→triple→Fever lifecycle. Next, I am inspecting all four captured screenshots (`v2-baseline.png`, `v2-reach.png`, `v2-fever-entry.png`, and `v2-fever.png`) for visual quality and contract compliance.
+I refined the Boss Portcullis entry plaque (`OPENING` during entry cranking so it stays clear of the doorway), fixed lowercase time-unit styling (`20.0s`), and enhanced rain coin glints. Re-running the full headless Chrome verification suite (now also checking 1280×800 layout, queue overflow `+1` seal conversion, expiry snapshot retention, 24-die Fever FPS, and a fresh 60s soak).
+Full verification and 60s soak are running in headless Chrome. I will inspect the updated screenshots and report once complete.
+Implemented **Pass 1** of [DESIGN_V2.md](file:///C:/Users/Crimson/Projects/pachinko-d20/docs/DESIGN_V2.md) ("The Hoard Below") in the single self-contained [index.html](file:///C:/Users/Crimson/Projects/pachinko-d20/index.html) (zero external requests, system fonts only, no bitmap assets). All legacy neon/economy paths listed in "Current code that fights this direction" (`neonPath`, `STAR_COLS`, `drawFeverWings`, 40-bulb LED chase, rotating rays, full-screen white flash, prismatic HSL cycling, `pairBias`, `tripleOverride`, Nat-20 rainbow/charge/launch hit-stop, Nat-1 launch 8s bloom, tulip-catch extension, AUTO ×4, drain ×0.15) were removed and replaced.
+
+### Deviations from `docs/DESIGN_V2.md`
+- **None** for Pass 1. *(Note: per Pass 1 scope, only the 400-lifetime-coin onboarding gate on Dexterity Lv.1 is implemented; Pass 2 milestones including the 12,000-coin second-stream gate on Dexterity Lv.4–6, starter contracts, and depth-2 preview are intentionally excluded.)*
+
+### Verification Output (Real Headless Chrome, Real Time)
+- **Forbidden token grep on [index.html](file:///C:/Users/Crimson/Projects/pachinko-d20/index.html):** `0` matches for `cyan`, `magenta`, old neon hexes (`#22E5FF`, `#FF2E93`, `#FF2A4B`, `#FFD026`, `#10B981`, `#672C75`), `hsl(`, `neon`, `Impact`, `Bahnschrift`, `pairBias`, `tripleOverride`, `drawFeverWings`, `http://`, or `https://`.
+- **Console / Runtime / Network:** `0` console errors, `0` page exceptions, `0` external requests on load, during staged raid, and across the 60s soak (`document.body.dataset.error === null`).
+- **Layout:** `1280×800` verified zero horizontal scroll (`scrollW: 1280`, `boardH: 646px >= 640px`); `1440×900` verified cleanly with uniform scaling and 124 preserved pins.
+- **Economy & Gate Checks (live in Chrome):**
+  - Start state: `coins = 0`, `totalCoinsEarned = 0`, `pinCount = 124`.
+  - **400-lifetime AUTO gate:** `Dexterity` remains locked (`canBuy: false`, `autoToggle.disabled: true`) even with `250` wallet coins when `totalCoinsEarned = 0`.
+  - **Reel probability table:** `0.01 + 0.09 + 0.09 + 0.81 = 1.00` (100%); 100,000 live draws measured `0.960%` triple, `9.181%` Reach pair-only, `9.077%` non-Reach pair, `80.782%` all-different (`10.141%` total Reach).
+  - **Exact payouts at `B = G = 1`:**
+    - Normal Nat 20 in Dragon's Hoard: **`150`**
+    - Critical Fever face-20 in Boss Gate: **`4000`**
+    - Fever face-10 in Boss Gate: **`40`**
+    - Ordinary face-10 in Mimic: **`6`**
+    - Ordinary face-10 in Drain (`×0.25`): **`0.5`**
+  - **Pity & Queue Overflow:** Nat 1 catch grants `+20` pity and `2s` mimic bloom; 5th Nat 1 resets pity to `0` and grants `10s` mimic bloom. Queue full (1 spinning + 4 queued + 1 overflow) converts overflow to `+1` seal point (`chargeGain: 8.5 === 6×1.25 + 1`).
+  - **Upgrade curves & bulk quotes:** Might `[90, 252, 706]` (cap 8), Dexterity `[180, 540, 1620]` (cap 6), Fortune `[420, 1344, 4301]` (cap 6), Party Size `[700, 1960, 5488]` (cap 8).
+- **Staged Raid (real `heso → reels → triple → feverEntry → fever → feverExit → normal`):**
+  - Reach activated strictly on locks 0 & 1 (`reachActiveDuringSpin: true`), triple triggered `feverEntry`.
+  - During `feverEntry` (1.5s): physics frozen (`simTime` unchanged), manual press queued and released at `1.50s` (`queuedManualReleased: true`), portcullis cranked open, 36-coin fountain fired, `JACKPOT` slammed at `(310, 220)`.
+  - Expiry snapshot: attacker face-10 caught at `rem <= 0.14s` resolved during `feverExit` with its exact `+40` Fever payout and incremented `feverWin`.
+  - Post-exit: returned to `'normal'` with `postExitCharge: 4.0625 <= 20`, `postExitNextCharge: 0` (no instant chaining).
+- **Performance (Headless Chrome 1440×900, Windows):**
+  - Sustained Fever with **8–24 active dice** (21 at capture, peak 24): median **`17.8 ms`** (**`56.2 fps`**), p95 **`18.5 ms`** (446 samples).
+  - **60s real-time auto-drop soak** (`60,364 ms`, 124 launched, 121 settled, face-conditioned pocket sum `121 === settled`): median **`17.7 ms`** (**`56.5 fps`**), p95 **`18.2 ms`**, pool ceilings strictly bounded (`particles: 160`, `popups: 30`, `ripples: 23 <= 24`).
+
+### Screenshots
+- Baseline dungeon board (1440×900): [v2-baseline.png](file:///C:/Users/Crimson/Projects/pachinko-d20/captures/v2-baseline.png)
+- Entry slam (`JACKPOT` + 36-coin fountain + separating seals): [v2-fever-entry.png](file:///C:/Users/Crimson/Projects/pachinko-d20/captures/v2-fever-entry.png)
+- Sustained Fever raid (21/24 golden dice, open Boss Gate & Mimics, coin rain, combo counter): [v2-fever.png](file:///C:/Users/Crimson/Projects/pachinko-d20/captures/v2-fever.png)
+- Bonus Reach capture during real `heso → reels → triple`: [v2-reach.png](file:///C:/Users/Crimson/Projects/pachinko-d20/captures/v2-reach.png)
