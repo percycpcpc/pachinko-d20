@@ -5,105 +5,2905 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pachinko D20</title>
 <style>
-:root{--bg-shell:#080B16;--bg-board:#0B0F1E;--bg-panel:#0E152B;--panel-line:#1E2C54;--brass-mid:#E5B44B;--neon-cyan:#22E5FF;--neon-magenta:#FF2E93;--tension-red:#FF2A4B;--fever-gold:#FFD026;--bg-fever:#2A0810;--ui-buy:#10B981;--ui-locked:#3B1E2A;--muted:#8B9CC0;--cream:#F5E6C8}
-*{box-sizing:border-box}html,body{height:100%;margin:0;background:radial-gradient(circle at 50% 0,#101833,#080b16 55%);color:#edf5ff;font-family:"Segoe UI",system-ui,sans-serif;overflow:hidden}button{font:inherit;color:inherit}button:focus-visible{outline:2px solid var(--neon-cyan);outline-offset:2px}.mono{font-family:Consolas,"Courier New",monospace;font-variant-numeric:tabular-nums}
-#app{height:100%;min-width:1100px;display:grid;grid-template-rows:72px 1fr;gap:10px;padding:10px}
-header{display:grid;grid-template-columns:240px minmax(260px,1fr) minmax(300px,1.1fr) 150px;align-items:center;gap:18px;padding:8px 18px;border:1px solid var(--panel-line);background:linear-gradient(180deg,#121c38ee,#0b1125ee);border-radius:12px;box-shadow:0 0 28px #22e5ff0c inset}
-.logo{font-family:Impact,Bahnschrift,sans-serif;font-size:25px;letter-spacing:.08em;font-style:italic}.logo span{color:var(--neon-cyan);text-shadow:0 0 12px #22e5ff}.eyebrow,.small{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);font-weight:800}.coins{font-size:29px;font-weight:900;line-height:1}.rate{color:var(--ui-buy);font-size:12px;margin-top:5px;font-weight:800}.gauge-row{display:flex;justify-content:space-between;margin-bottom:5px}.gauge{height:13px;border-radius:8px;background:#070a13;border:1px solid #344266;overflow:hidden;position:relative}.gauge>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--neon-magenta),var(--fever-gold));box-shadow:0 0 12px #ff2e93;transition:width .16s}.cap-pill{justify-self:end;background:#070b17;border:1px solid #31446c;border-radius:20px;padding:10px 15px;font-weight:800;white-space:nowrap}
-main{min-height:0;display:grid;grid-template-columns:minmax(190px,20%) minmax(540px,1fr) minmax(310px,30%);gap:10px}.panel{min-height:0;background:linear-gradient(180deg,#0e152bee,#0a1022ee);border:1px solid var(--panel-line);border-radius:12px;padding:14px}.left{display:flex;flex-direction:column;gap:12px}.chip{padding:12px;border:1px solid #293a63;background:#0a1125;border-radius:9px}.mult{font-size:25px;font-weight:900;color:var(--fever-gold)}.status{margin-top:4px;color:var(--neon-cyan);font-weight:800}.pity{height:8px;margin-top:7px;border-radius:5px;overflow:hidden;background:#060914}.pity i{display:block;height:100%;background:linear-gradient(90deg,#6d1735,var(--tension-red));transition:width .2s}.log-title{display:flex;justify-content:space-between;align-items:center}.roll-log{display:flex;flex-direction:column;gap:7px}.roll{display:flex;justify-content:space-between;padding:8px 10px;border:1px solid #25365e;border-radius:18px;background:#0a1125;font-size:12px}.roll.crit{color:var(--fever-gold);border-color:var(--fever-gold);box-shadow:0 0 10px #ffd02624}.roll.curse{color:#ff8298;border-color:#b52943}.controls{margin-top:auto;display:grid;gap:9px}.toggle{display:flex;align-items:center;justify-content:space-between;width:100%;padding:11px 12px;background:#0a1125;border:1px solid #30416b;border-radius:9px;font-weight:900;cursor:pointer}.switch{width:43px;height:23px;border-radius:13px;background:#391b29;position:relative}.switch:after{content:"";position:absolute;left:3px;top:3px;width:17px;height:17px;background:#9b7384;border-radius:50%;transition:.18s}.toggle.on .switch{background:#08765e;box-shadow:0 0 10px #10b98155}.toggle.on .switch:after{left:23px;background:#cafff0}.help{color:var(--muted);font-size:11px;line-height:1.5;text-align:center}
-.stage{position:relative;min-height:0;border:1px solid #273861;border-radius:14px;overflow:hidden;background:#050812}.stage:after{content:"";pointer-events:none;position:absolute;inset:0;border-radius:14px;box-shadow:inset 0 0 35px #000}.stage canvas{display:block;width:100%;height:100%}.drop{position:absolute;left:18px;bottom:18px;width:114px;height:52px;border:2px solid #7df2ff;border-radius:10px;background:linear-gradient(180deg,#1dd7ef,#08758b);color:#031019;font-family:Impact,Bahnschrift,sans-serif;font-size:22px;letter-spacing:.08em;cursor:pointer;box-shadow:0 0 20px #22e5ff66,0 5px 0 #064554;transition:transform .08s}.drop:active{transform:translateY(4px);box-shadow:0 0 15px #22e5ff55,0 1px 0 #064554}.drop:disabled{filter:grayscale(.7);opacity:.55}.hint{position:absolute;left:18px;bottom:80px;font-size:10px;color:#a9bddb;text-shadow:0 1px 2px #000}.bigwin{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;display:none;font-family:Impact,Bahnschrift,sans-serif;color:var(--fever-gold);text-shadow:0 3px 0 #6e2700,0 0 18px #ffb300;font-size:38px;letter-spacing:.03em}.bigwin.show{display:block;animation:punch .2s ease-out}.bigwin b{font-size:14px;display:block;color:white;letter-spacing:.25em}@keyframes punch{0%{transform:translate(-50%,-50%) scale(.72)}70%{transform:translate(-50%,-50%) scale(1.18)}100%{transform:translate(-50%,-50%) scale(1)}}
-.right{overflow:auto}.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-bottom:10px}.tab{border:0;background:transparent;color:#66789e;padding:8px 2px;font-size:10px;font-weight:900;border-bottom:2px solid #223252}.tab.active{color:var(--neon-cyan);border-color:var(--neon-cyan)}.bulk{display:flex;gap:6px;margin-bottom:13px}.bulk button{flex:1;border:1px solid #31436d;background:#0a1125;border-radius:18px;padding:6px;cursor:pointer;font-size:11px;font-weight:900}.bulk button.active{background:#184262;border-color:var(--neon-cyan);color:#bff8ff}.cards{display:grid;gap:9px}.card{display:grid;grid-template-columns:48px 1fr 85px;align-items:center;gap:9px;padding:11px 9px;border:1px solid #25375f;border-radius:9px;background:linear-gradient(135deg,#111a35,#0a1021)}.icon{width:42px;height:42px;display:grid;place-items:center;border:1px solid #3a4d79;border-radius:8px;color:var(--neon-cyan);font-size:20px;font-weight:900;background:#080e20}.card h3{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.04em}.card p{margin:4px 0 0;color:var(--muted);font-size:10px;line-height:1.3}.level{color:#d9e7ff;font-size:9px}.buy{height:42px;border:0;border-radius:7px;background:var(--ui-locked);color:#a66d80;font-size:11px;font-weight:900;cursor:not-allowed}.buy.afford{background:var(--ui-buy);color:#031c15;cursor:pointer;box-shadow:0 0 12px #10b98128}.footer-note{margin-top:14px;color:#596c91;font-size:10px;line-height:1.5}
-@media(max-height:720px){#app{grid-template-rows:62px 1fr}header{padding:5px 14px}.coins{font-size:24px}.panel{padding:10px}.card{padding:7px}.drop{height:46px}}
+:root{
+  --bg-shell:#080B16;
+  --bg-board:#0B0F1E;
+  --bg-panel:#0E152B;
+  --panel-line:#1E2C54;
+  --brass-mid:#E5B44B;
+  --neon-cyan:#22E5FF;
+  --neon-magenta:#FF2E93;
+  --tension-red:#FF2A4B;
+  --fever-gold:#FFD026;
+  --bg-fever:#2A0810;
+  --ui-buy:#10B981;
+  --ui-locked:#3B1E2A;
+  --muted:#8B9CC0;
+  --cream:#F5E6C8;
+}
+*{box-sizing:border-box}
+html,body{
+  min-height:100%;
+  margin:0;
+  background:radial-gradient(circle at 50% 0,#101833,#080B16 55%);
+  color:#edf5ff;
+  font-family:"Segoe UI",system-ui,sans-serif;
+  overflow:auto;
+}
+body{min-width:1280px}
+button{font:inherit;color:inherit}
+button:focus-visible{outline:2px solid var(--neon-cyan);outline-offset:2px}
+.mono{font-family:Consolas,"Courier New",monospace;font-variant-numeric:tabular-nums}
+
+#app{
+  height:100vh;
+  min-height:790px;
+  min-width:1280px;
+  display:grid;
+  grid-template-rows:64px minmax(696px,1fr);
+  gap:10px;
+  padding:10px;
+}
+
+header{
+  height:64px;
+  display:grid;
+  grid-template-columns:220px minmax(250px,1fr) minmax(320px,1.15fr) 168px;
+  align-items:center;
+  gap:16px;
+  padding:6px 16px;
+  border:1px solid var(--panel-line);
+  background:linear-gradient(180deg,#121c38ee,#0b1125ee);
+  border-radius:12px;
+  box-shadow:0 0 28px #22e5ff0c inset;
+}
+.eyebrow,.label{
+  font-size:12px;
+  text-transform:uppercase;
+  letter-spacing:.1em;
+  color:var(--muted);
+  font-weight:800;
+  line-height:1.15;
+}
+.logo{
+  font-family:Impact,Bahnschrift,sans-serif;
+  font-size:26px;
+  letter-spacing:.07em;
+  font-style:italic;
+  line-height:1.05;
+}
+.logo span{color:var(--neon-cyan);text-shadow:0 0 12px #22e5ff88}
+.currency-block{display:flex;flex-direction:column;justify-content:center}
+.coins{font-size:32px;font-weight:900;line-height:1;letter-spacing:-.01em}
+.rate{color:var(--ui-buy);font-size:13px;margin-top:3px;font-weight:800;line-height:1.1}
+.gauge-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:5px}
+.gauge-meta{display:flex;align-items:baseline;gap:8px}
+.next-charge{color:var(--fever-gold);font-size:11px;font-weight:800;letter-spacing:.04em}
+.gauge{
+  height:13px;
+  border-radius:8px;
+  background:#070a13;
+  border:1px solid #344266;
+  overflow:hidden;
+  position:relative;
+}
+.gauge>i{
+  display:block;
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,var(--neon-magenta),var(--fever-gold));
+  box-shadow:0 0 10px #ff2e9388;
+  transition:width .12s linear;
+}
+.cap-pill{
+  justify-self:end;
+  background:#070b17;
+  border:1px solid #31446c;
+  border-radius:20px;
+  padding:8px 14px;
+  font-size:13px;
+  font-weight:800;
+  white-space:nowrap;
+}
+
+main{
+  min-height:0;
+  display:grid;
+  grid-template-columns:220px minmax(496px,1fr) 340px;
+  gap:12px;
+}
+.panel{
+  min-height:0;
+  background:linear-gradient(180deg,#0E152Bee,#0a1022ee);
+  border:1px solid var(--panel-line);
+  border-radius:12px;
+  padding:12px;
+}
+.left{display:flex;flex-direction:column;gap:10px}
+.chip{
+  padding:10px 12px;
+  border:1px solid #293a63;
+  background:#0a1125;
+  border-radius:9px;
+}
+.mult{font-size:26px;font-weight:900;color:var(--fever-gold);line-height:1.15;margin-top:2px}
+.status{margin-top:4px;color:var(--neon-cyan);font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.status.fever{color:var(--fever-gold)}
+.status.pity-active{color:#ff78a8}
+.pity{height:8px;margin-top:7px;border-radius:5px;overflow:hidden;background:#060914}
+.pity i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6d1735,var(--tension-red));transition:width .18s}
+.log-title{display:flex;justify-content:space-between;align-items:center}
+.roll-log{display:flex;flex-direction:column;gap:6px}
+.roll{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:6px;
+  padding:7px 10px;
+  border:1px solid #25365e;
+  border-radius:16px;
+  background:#0a1125;
+  font-size:12px;
+}
+.roll.crit{color:var(--fever-gold);border-color:var(--fever-gold);box-shadow:0 0 10px #ffd02624}
+.roll.curse{color:#ff8298;border-color:#b52943}
+.controls{margin-top:auto;display:grid;gap:8px}
+.toggle{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  width:100%;
+  padding:10px 11px;
+  background:#0a1125;
+  border:1px solid #30416b;
+  border-radius:9px;
+  font-size:12px;
+  font-weight:900;
+  text-align:left;
+  cursor:pointer;
+}
+.toggle:disabled{cursor:not-allowed;opacity:.75;border-color:#442535;background:#140c16}
+.toggle .auto-copy{display:flex;flex-direction:column;gap:2px}
+.toggle .auto-sub{font-size:11px;color:var(--muted);font-weight:800}
+.toggle.on .auto-sub{color:#5ef2c8}
+.switch{flex:0 0 42px;width:42px;height:22px;border-radius:12px;background:#391b29;position:relative}
+.switch:after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;background:#9b7384;border-radius:50%;transition:.16s}
+.toggle.on .switch{background:#08765e;box-shadow:0 0 10px #10b98155}
+.toggle.on .switch:after{left:23px;background:#cafff0}
+.help{color:var(--muted);font-size:11px;line-height:1.45;text-align:center}
+
+.stage{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  min-height:696px;
+  border:1px solid #273861;
+  border-radius:14px;
+  overflow:hidden;
+  background:#080B16;
+}
+.board-wrap{
+  position:relative;
+  flex:1 1 auto;
+  min-height:640px;
+  width:100%;
+  overflow:hidden;
+  background:#080B16;
+}
+.board-wrap:after{
+  content:"";
+  pointer-events:none;
+  position:absolute;
+  inset:0;
+  box-shadow:inset 0 0 28px #000000cc;
+}
+.board-wrap canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:pointer}
+.stage-footer{
+  flex:0 0 54px;
+  height:54px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:16px;
+  padding:5px 16px;
+  border-top:1px solid #1e2c54;
+  background:linear-gradient(180deg,#0c1328,#070a14);
+}
+.drop{
+  width:146px;
+  height:44px;
+  border:2px solid #7df2ff;
+  border-radius:10px;
+  background:linear-gradient(180deg,#1dd7ef,#08758b);
+  color:#031019;
+  font-family:Impact,Bahnschrift,sans-serif;
+  font-size:22px;
+  letter-spacing:.09em;
+  cursor:pointer;
+  box-shadow:0 0 18px #22e5ff55,0 4px 0 #064554;
+  transition:transform .07s;
+}
+.drop:active{transform:translateY(3px);box-shadow:0 0 12px #22e5ff44,0 1px 0 #064554}
+.drop:disabled{filter:grayscale(.75);opacity:.55;cursor:not-allowed}
+.hint{font-size:12px;color:#9eb2d4;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+
+.bigwin{
+  --bs:1;
+  --punch:1;
+  position:absolute;
+  left:0;
+  top:0;
+  transform:translate(-50%,-50%) scale(calc(var(--bs) * var(--punch)));
+  transform-origin:center center;
+  text-align:center;
+  pointer-events:none;
+  display:none;
+  padding:6px 22px 7px;
+  border-radius:12px;
+  background:rgba(12,4,10,.88);
+  border:1.5px solid rgba(255,208,38,.85);
+  box-shadow:0 4px 20px rgba(0,0,0,.78),0 0 18px rgba(255,208,38,.28);
+  white-space:nowrap;
+  z-index:5;
+}
+.bigwin.show{display:block}
+.bigwin b{
+  display:block;
+  font-family:Bahnschrift,"Segoe UI",sans-serif;
+  font-size:14px;
+  font-weight:900;
+  color:#fff6d6;
+  letter-spacing:.16em;
+  line-height:1.15;
+}
+.bigwin span{
+  display:block;
+  font-family:Impact,Bahnschrift,sans-serif;
+  font-size:38px;
+  line-height:1.05;
+  color:var(--fever-gold);
+  text-shadow:0 3px 0 #5c1f00,0 0 16px #ffb300aa;
+  letter-spacing:.02em;
+}
+
+.right{display:flex;flex-direction:column;overflow:auto}
+.tab-bar{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:10px;
+  padding-bottom:8px;
+  margin-bottom:10px;
+  border-bottom:1px solid #223252;
+}
+.tab-active{
+  font-size:12px;
+  font-weight:900;
+  letter-spacing:.12em;
+  color:var(--neon-cyan);
+  padding-bottom:6px;
+  margin-bottom:-9px;
+  border-bottom:2px solid var(--neon-cyan);
+}
+.tab-note{font-size:11px;color:#6e81a8;font-weight:600}
+.bulk{display:flex;gap:6px;margin-bottom:11px}
+.bulk button{
+  flex:1;
+  border:1px solid #31436d;
+  background:#0a1125;
+  border-radius:18px;
+  padding:7px 6px;
+  cursor:pointer;
+  font-size:12px;
+  font-weight:900;
+}
+.bulk button.active{background:#184262;border-color:var(--neon-cyan);color:#bff8ff}
+.cards{display:grid;gap:9px}
+.card{
+  display:grid;
+  grid-template-columns:44px 1fr 88px;
+  align-items:center;
+  gap:10px;
+  padding:10px;
+  border:1px solid #25375f;
+  border-radius:9px;
+  background:linear-gradient(135deg,#111a35,#0a1021);
+}
+.icon-col{
+  width:44px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+}
+.icon{
+  width:40px;
+  height:36px;
+  display:grid;
+  place-items:center;
+  border:1px solid #3a4d79;
+  border-radius:8px;
+  color:var(--neon-cyan);
+  font-size:18px;
+  font-weight:900;
+  background:#080e20;
+}
+.level{color:#dce9ff;font-size:12px;font-weight:900;line-height:1}
+.card-body{min-width:0}
+.card h3{
+  margin:0;
+  font-size:12px;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.card p{margin:4px 0 0;color:var(--muted);font-size:11px;line-height:1.3}
+.buy{
+  width:88px;
+  height:44px;
+  padding:0 6px;
+  border:0;
+  border-radius:7px;
+  background:var(--ui-locked);
+  color:#A66D80;
+  font-size:12px;
+  font-weight:900;
+  cursor:not-allowed;
+  line-height:1.15;
+}
+.buy.afford{
+  background:var(--ui-buy);
+  color:#031C15;
+  cursor:pointer;
+  box-shadow:0 0 12px #10b98128;
+}
+.footer-note{margin-top:12px;color:#7386ad;font-size:11px;line-height:1.45}
 </style>
 </head>
 <body>
+<script>
+addEventListener('error',e=>{document.body.dataset.error=(e.message||'Error')+' @ '+e.lineno;});
+addEventListener('unhandledrejection',e=>{document.body.dataset.error=String(e.reason);});
+</script>
 <div id="app">
-<header>
- <div><div class="eyebrow">Neo-Parlor No. 20</div><div class="logo">PACHINKO <span>D20</span></div></div>
- <div><div id="coins" class="coins mono">0</div><div id="rate" class="rate mono">+0 / sec</div></div>
- <div><div class="gauge-row small"><span id="feverLabel">Fever charge</span><span id="feverPct" class="mono">0%</span></div><div class="gauge"><i id="gaugeFill"></i></div></div>
- <div id="cap" class="cap-pill mono">D20 0 / 8</div>
-</header>
-<main>
- <aside class="panel left">
-  <div class="chip"><div class="small">Global multiplier</div><div id="mult" class="mult mono">x1.00</div><div id="status" class="status small">Cabinet ready</div></div>
-  <div class="chip"><div class="log-title small"><span>Cursed pity</span><span id="pityText" class="mono">0 / 100</span></div><div class="pity"><i id="pityFill"></i></div></div>
-  <div class="log-title"><b class="small">Live roll log</b><span class="small">Last 5</span></div><div id="log" class="roll-log"></div>
-  <div class="controls"><button id="autoToggle" class="toggle" aria-pressed="false"><span>AUTO-DROP <small id="autoState">OFF</small></span><span class="switch"></span></button><div class="help">CLICK DROP OR PRESS SPACE<br>Land in HESO to spin the reels</div></div>
- </aside>
- <section id="stage" class="stage"><canvas id="game"></canvas><div id="bigwin" class="bigwin"><b>FEVER WIN</b><span id="bigwinValue" class="mono">+0</span></div><div class="hint">SPACE / CLICK TO LAUNCH</div><button id="drop" class="drop">DROP!</button></section>
- <aside class="panel right"><div class="tabs"><button class="tab active">DICE</button><button class="tab" disabled>BOARD</button><button class="tab" disabled>AUTO</button><button class="tab" disabled>PRESTIGE</button></div><div class="bulk"><button data-bulk="1" class="active">x1</button><button data-bulk="10">x10</button><button data-bulk="max">MAX</button></div><div id="cards" class="cards"></div><div class="footer-note">Costs grow per level. MAX buys the largest affordable quantity. Fever doubles your global multiplier and quadruples automatic launch speed.</div></aside>
-</main></div>
+  <header>
+    <div>
+      <div class="eyebrow">Neo-Parlor No. 20</div>
+      <div class="logo">PACHINKO <span>D20</span></div>
+    </div>
+    <div class="currency-block">
+      <div id="coins" class="coins mono">25</div>
+      <div id="rate" class="rate mono">+0.0 / sec</div>
+    </div>
+    <div>
+      <div class="gauge-row label">
+        <span id="feverLabel">Fever charge</span>
+        <span class="gauge-meta">
+          <span id="nextCharge" class="next-charge mono"></span>
+          <span id="feverPct" class="mono">0%</span>
+        </span>
+      </div>
+      <div class="gauge"><i id="gaugeFill"></i></div>
+    </div>
+    <div id="cap" class="cap-pill mono">D20 0 / 8</div>
+  </header>
+
+  <main>
+    <aside class="panel left">
+      <div class="chip">
+        <div class="label">Global multiplier</div>
+        <div id="mult" class="mult mono">×1.00</div>
+        <div id="status" class="status">Cabinet ready</div>
+      </div>
+      <div class="chip">
+        <div class="log-title label">
+          <span>Cursed pity</span>
+          <span id="pityText" class="mono">0 / 100</span>
+        </div>
+        <div class="pity"><i id="pityFill"></i></div>
+      </div>
+      <div class="log-title">
+        <b class="label">Live roll log</b>
+        <span class="label">Last 5</span>
+      </div>
+      <div id="log" class="roll-log"></div>
+      <div class="controls">
+        <button id="autoToggle" class="toggle" aria-pressed="false" disabled>
+          <span class="auto-copy">
+            <span>AUTO-DROP</span>
+            <span id="autoState" class="auto-sub mono">LOCKED — BUY AUTO</span>
+          </span>
+          <span class="switch"></span>
+        </button>
+        <div class="help">CLICK DROP, BOARD, OR SPACE<br>Land in HESO to spin the reels</div>
+      </div>
+    </aside>
+
+    <section id="stage" class="stage">
+      <div id="boardWrap" class="board-wrap">
+        <canvas id="game"></canvas>
+        <div id="bigwin" class="bigwin">
+          <b>FEVER · GLOBAL ×2</b>
+          <span id="bigwinValue" class="mono">+0</span>
+        </div>
+      </div>
+      <div class="stage-footer">
+        <button id="drop" class="drop">DROP!</button>
+        <div class="hint">SPACE / CLICK BOARD TO LAUNCH</div>
+      </div>
+    </section>
+
+    <aside class="panel right">
+      <div class="tab-bar">
+        <span class="tab-active">DICE</span>
+        <span class="tab-note">More systems after prototype</span>
+      </div>
+      <div class="bulk">
+        <button data-bulk="1" class="active">×1</button>
+        <button data-bulk="10">×10</button>
+        <button data-bulk="max">MAX</button>
+      </div>
+      <div id="cards" class="cards"></div>
+      <div class="footer-note">
+        Costs grow per level. ×10 buys all 10 at once (all-or-nothing, clamped at max level). MAX buys the largest affordable quantity. Fever doubles global multiplier, quadruples active AUTO speed, and opens the ×10 Attacker vault.
+      </div>
+    </aside>
+  </main>
+</div>
+
 <script>
 "use strict";
 (()=>{
-const TAU=Math.PI*2, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
-const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d',{alpha:false}),stage=document.querySelector('#stage');
-const ui={coins:$('#coins'),rate:$('#rate'),cap:$('#cap'),mult:$('#mult'),status:$('#status'),gauge:$('#gaugeFill'),feverPct:$('#feverPct'),feverLabel:$('#feverLabel'),pity:$('#pityFill'),pityText:$('#pityText'),log:$('#log'),cards:$('#cards'),drop:$('#drop'),auto:$('#autoToggle'),autoState:$('#autoState'),bigwin:$('#bigwin'),bigwinValue:$('#bigwinValue')};
-function $(s){return document.querySelector(s)}
-let W=600,H=800,sx=1,sy=1,dpr=1,staticLayer=document.createElement('canvas'),staticCtx=staticLayer.getContext('2d');
-const state={coins:25,income:[],fever:0,feverUntil:0,feverWin:0,pity:0,tulipUntil:0,auto:false,autoAcc:0,bulk:1,flash:0,shake:0,hitStop:0,banner:'',bannerUntil:0,logs:[],lastUi:0};
-const upgrades=[
- {id:'base',name:'Base Value',icon:'◆',level:0,base:12,growth:1.6,desc:()=>`Base payout ${baseValue()} → ${baseValue()+1}`},
- {id:'rate',name:'Auto-Drop Rate',icon:'↯',level:0,base:45,growth:1.8,desc:()=>`${autoRate().toFixed(1)} → ${(autoRate()+.2).toFixed(1)} drops/sec`},
- {id:'mult',name:'Global Multiplier',icon:'×',level:0,base:80,growth:2.2,desc:()=>`x${globalMult(false).toFixed(2)} → x${(1+(upgrades[2].level+1)*.1).toFixed(2)}`},
- {id:'cap',name:'Dice Cap',icon:'⬡',level:0,base:120,growth:2.5,desc:()=>`${diceCap()} → ${diceCap()+2} active dice`}
+// TODO(v1 per SPEC): settings menu, reduced-motion / low-flash accessibility toggles, audio, save/load, prestige.
+const TAU = Math.PI * 2;
+const BOARD_W = 620, BOARD_H = 800;
+const PIN_R = 6, DIE_VIS_R = 17, DIE_PHYS_R = 15, BUMPER_X = 540, BUMPER_Y = 105, BUMPER_R = 22;
+const GRAVITY = 1400, LAUNCH_SPEED = 1450, LAUNCH_CEIL = 1600, FIELD_CEIL = 1250;
+const FEVER_DURATION = 20.0;
+const CATCH_DURATION = 0.12;
+const TRAIL_LEN = 7;
+
+// Documented reel tuning table (REVIEW bug 11):
+// 4 uniform base symbols [3, 7, 12, 20]; pairBias copies reel 0 to reel 1 (creating Reach tension);
+// tripleOverride forces an explicit 7-7-7 or 20-20-20 jackpot.
+// Analytical odds: triple ≈ 21.1%, any pair-or-triple ≈ 76.2%.
+const REEL_TABLE = {
+  symbols: [3, 7, 12, 20],
+  pairBias: 0.30,
+  tripleOverride: 0.10,
+  lockTimes: [0.7, 1.1, 1.5],
+  reachExtend: 1.4,
+  stripSpeed: 1200,
+  cellPitch: 56,
+  overshootDuration: 0.14
+};
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeOutCubic = t => 1 - (1 - t) * (1 - t) * (1 - t);
+const $ = s => document.querySelector(s);
+
+const canvas = $('#game');
+const ctx = canvas.getContext('2d', { alpha: false });
+const boardWrap = $('#boardWrap');
+const ui = {
+  coins: $('#coins'), rate: $('#rate'), cap: $('#cap'), mult: $('#mult'), status: $('#status'),
+  gauge: $('#gaugeFill'), feverPct: $('#feverPct'), feverLabel: $('#feverLabel'), nextCharge: $('#nextCharge'),
+  pity: $('#pityFill'), pityText: $('#pityText'), log: $('#log'), cards: $('#cards'),
+  drop: $('#drop'), auto: $('#autoToggle'), autoState: $('#autoState'),
+  bigwin: $('#bigwin'), bigwinValue: $('#bigwinValue')
+};
+
+// Shared static offscreen cache (transparent background so Fever rays render cleanly BEHIND hardware/pins).
+let W = 620, H = 800, scale = 1, ox = 0, oy = 0, dpr = 1;
+let lastLayoutKey = '';
+const staticLayer = document.createElement('canvas');
+const staticCtx = staticLayer.getContext('2d');
+
+// Single-source-of-truth pocket mouths (REVIEW bug 4 + art correction 5).
+// v0 simplification per REVIEW bug 4: sealed tulips do not intake until bloomed (differs from research's narrow closed catch).
+const MOUTHS = {
+  heso:     { y: 430, x0: 279, x1: 341, funnelPad: 6, label: 'HESO',     mul: 1.5,  gauge: 0.08, cupBottom: 477 },
+  tulipL:   { y: 570, x0: 95,  x1: 190, funnelPad: 0, label: 'TULIP',    mul: 3.0,  gauge: 0.05, cx: 142.5 },
+  tulipR:   { y: 570, x0: 430, x1: 525, funnelPad: 0, label: 'TULIP',    mul: 3.0,  gauge: 0.05, cx: 477.5 },
+  attacker: { y: 665, x0: 220, x1: 400, funnelPad: 0, label: 'ATTACKER', mul: 10.0, gauge: 0.03, bottom: 720 },
+  bottom:   { y: 755, splitL: 150, splitR: 470, sideTop: 735, sideBottom: 775, leftX0: 45, rightX1: 575 }
+};
+
+// Single-source-of-truth cubic Bezier helper for domed frame, launch channel, and 40 LED bulbs.
+function cubicPt(p0, p1, p2, p3, t) {
+  const u = 1 - t;
+  return [
+    u*u*u*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t*t*t*p3[0],
+    u*u*u*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t*t*t*p3[1]
+  ];
+}
+function cubicTan(p0, p1, p2, p3, t) {
+  const u = 1 - t;
+  return [
+    3*u*u*(p1[0]-p0[0]) + 6*u*t*(p2[0]-p1[0]) + 3*t*t*(p3[0]-p2[0]),
+    3*u*u*(p1[1]-p0[1]) + 6*u*t*(p2[1]-p1[1]) + 3*t*t*(p3[1]-p2[1])
+  ];
+}
+
+// Domed cabinet path (Art Correction 1): (28,770) -> (28,210) -> cubic -> (310,24) -> cubic -> (592,210) -> (592,770) -> close.
+function traceDomePath(c) {
+  c.beginPath();
+  c.moveTo(28, 770);
+  c.lineTo(28, 210);
+  c.bezierCurveTo(28, 70, 130, 24, 310, 24);
+  c.bezierCurveTo(490, 24, 592, 70, 592, 210);
+  c.lineTo(592, 770);
+  c.closePath();
+}
+
+// Precompute inner collision dome (inset 7px inside the 14px outer brass stroke) and 40 evenly-spaced LED frame points.
+const domeInnerPoly = [[35, 765], [35, 210]];
+for (let i = 1; i <= 18; i++) {
+  const t = i / 18;
+  const p = cubicPt([28, 210], [28, 70], [130, 24], [310, 24], t);
+  const tan = cubicTan([28, 210], [28, 70], [130, 24], [310, 24], t);
+  const l = Math.hypot(tan[0], tan[1]) || 1;
+  domeInnerPoly.push([p[0] - (tan[1]/l)*7, p[1] + (tan[0]/l)*7]);
+}
+for (let i = 1; i <= 18; i++) {
+  const t = i / 18;
+  const p = cubicPt([310, 24], [490, 24], [592, 70], [592, 210], t);
+  const tan = cubicTan([310, 24], [490, 24], [592, 70], [592, 210], t);
+  const l = Math.hypot(tan[0], tan[1]) || 1;
+  domeInnerPoly.push([p[0] - (tan[1]/l)*7, p[1] + (tan[0]/l)*7]);
+}
+domeInnerPoly.push([585, 765]);
+
+// Sample the exact closed dome perimeter and place 40 evenly arc-length-spaced LED bulbs along it (Art Correction 6).
+const frameLedPts = (() => {
+  const raw = [];
+  for (let i = 0; i <= 20; i++) raw.push([28, lerp(770, 210, i / 20)]);
+  for (let i = 1; i <= 28; i++) raw.push(cubicPt([28, 210], [28, 70], [130, 24], [310, 24], i / 28));
+  for (let i = 1; i <= 28; i++) raw.push(cubicPt([310, 24], [490, 24], [592, 70], [592, 210], i / 28));
+  for (let i = 1; i <= 20; i++) raw.push([592, lerp(210, 770, i / 20)]);
+  for (let i = 1; i <= 20; i++) raw.push([lerp(592, 28, i / 20), 770]);
+  const dists = [0];
+  let total = 0;
+  for (let i = 1; i < raw.length; i++) {
+    total += Math.hypot(raw[i][0] - raw[i-1][0], raw[i][1] - raw[i-1][1]);
+    dists.push(total);
+  }
+  const leds = [];
+  const N = 40;
+  for (let k = 0; k < N; k++) {
+    const target = (k / N) * total;
+    let idx = 0;
+    while (idx < dists.length - 2 && dists[idx + 1] < target) idx++;
+    const segLen = dists[idx + 1] - dists[idx] || 1;
+    const f = (target - dists[idx]) / segLen;
+    leds.push([lerp(raw[idx][0], raw[idx+1][0], f), lerp(raw[idx][1], raw[idx+1][1], f)]);
+  }
+  return leds;
+})();
+
+// Shared guided launch centerline (40px-wide guide completely inside domed frame, passing (245,52) to release near (338,65)).
+const guidePts = [[55, 690], [55, 530], [55, 370], [55, 210]];
+for (let i = 1; i <= 14; i++) {
+  const t = (i / 14) * 0.86;
+  const p = cubicPt([28, 210], [28, 70], [130, 24], [310, 24], t);
+  const tan = cubicTan([28, 210], [28, 70], [130, 24], [310, 24], t);
+  const l = Math.hypot(tan[0], tan[1]) || 1;
+  guidePts.push([p[0] - (tan[1]/l)*27, p[1] + (tan[0]/l)*27]);
+}
+{
+  const lp = guidePts[guidePts.length - 1];
+  for (let i = 1; i <= 6; i++) {
+    guidePts.push(cubicPt(lp, [lp[0] + 35, 51], [302, 54], [338, 65], i / 6));
+  }
+}
+
+// Compute inner & outer rail polylines (±20px from guide centerline) shared by rendering and post-release left playfield guard.
+function buildOffsetRail(pts, off) {
+  return pts.map((a, i) => {
+    const prev = pts[Math.max(0, i - 1)];
+    const next = pts[Math.min(pts.length - 1, i + 1)];
+    const dx = next[0] - prev[0], dy = next[1] - prev[1];
+    const l = Math.hypot(dx, dy) || 1;
+    return [a[0] - (dy / l) * off, a[1] + (dx / l) * off];
+  });
+}
+const guideOuterRail = buildOffsetRail(guidePts, -20);
+const guideInnerRail = buildOffsetRail(guidePts, +20);
+
+// Physical collision polygons for chamfered reel bezel (205..415, 275..400, 16px chamfer + gentle peaked roof cap),
+// sealed attacker vault (220..400, 665..720), open attacker side jambs, bottom dividers, and brass heso funnel rails.
+const BEZEL_DRAW_POLY = [
+  [221, 275], [399, 275], [415, 291], [415, 384],
+  [399, 400], [221, 400], [205, 384], [205, 291]
 ];
-const baseValue=()=>1+upgrades[0].level,autoRate=()=>upgrades[1].level*.2,diceCap=()=>8+upgrades[3].level*2,globalMult=(withFever=true)=>(1+upgrades[2].level*.1)*(withFever&&isFever()?2:1),isFever=()=>performance.now()<state.feverUntil,isTulip=()=>performance.now()<state.tulipUntil;
-function fmt(n){if(!isFinite(n))return'∞';let a=Math.abs(n);for(const [v,s] of [[1e15,'Qa'],[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']])if(a>=v)return (n/v).toFixed(a>=v*100?0:a>=v*10?1:2).replace(/\.0+$/,'')+s;return Math.floor(n).toLocaleString()}
-// Board-space data is immutable and scaled only for drawing/physics.
-const pins=[];function arc(cx,cy,rx,ry,a0,a1,count,skip=()=>false){for(let i=0;i<count;i++){let t=i/(count-1);if(!skip(i))pins.push({x:cx+Math.cos(lerp(a0,a1,t))*rx,y:cy+Math.sin(lerp(a0,a1,t))*ry,hit:0})}}
-arc(310,135,235,88,Math.PI*.98,Math.PI*2.02,22,i=>i===10||i===11);arc(310,235,210,105,Math.PI*1.05,Math.PI*1.95,19,i=>i%6===0);arc(230,330,155,92,Math.PI*.62,Math.PI*1.52,15);arc(405,330,150,92,Math.PI*1.48,Math.PI*2.38,15);arc(165,475,105,135,Math.PI*1.35,Math.PI*2.12,13);arc(460,475,105,135,Math.PI*.88,Math.PI*1.65,13);arc(310,600,220,82,Math.PI*1.08,Math.PI*1.92,17,i=>i>6&&i<10);
-[[105,275],[135,305],[170,260],[475,275],[505,315],[455,245],[250,245],[370,260],[265,520],[355,520],[225,565],[395,565],[278,405],[342,405]].forEach(([x,y])=>pins.push({x,y,hit:0}));
-const reels={spinning:false,start:0,values:[7,7,7],targets:[7,7,7],locked:[true,true,true],reach:false};
-const dice=[],ripples=[];const particles=Array.from({length:160},()=>({alive:false})),popups=Array.from({length:30},()=>({alive:false}));
-function take(pool){let x=pool.find(v=>!v.alive)||pool[0];x.alive=true;return x}
-function particle(x,y,color,n=5){for(let i=0;i<n;i++){let p=take(particles),a=Math.random()*TAU,sp=60+Math.random()*180;Object.assign(p,{x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.35+Math.random()*.35,max:.7,color,size:2+Math.random()*3})}}
-function popup(x,y,text,color='#fff',big=false){let p=take(popups);Object.assign(p,{x,y,text,color,life:.72,max:.72,big})}
-function addLog(face,pocket,pay){state.logs.unshift({face,pocket,pay});state.logs.length=5;renderLog()}
-function launch(auto=false){if(dice.length>=diceCap())return;if(autoRate()<=0&&auto) return;let face=1+Math.floor(Math.random()*20),now=performance.now();dice.push({x:54,y:690,vx:110,vy:-1120,r:15,face,angle:0,av:6*(Math.random()-.5),trail:[],born:now,glitch:face===1?now+500:0,crit:face===20});if(face===20){state.hitStop=Math.max(state.hitStop,.08);state.flash=.08;state.shake=6;banner('CRIT 20!',900);state.fever=Math.min(1,state.fever+.25)}if(face===1){banner('NAT 1',700);state.pity+=15;state.tulipUntil=Math.max(state.tulipUntil,now+8000);if(state.pity>=100){state.pity=0;state.tulipUntil=now+10000;banner('PITY BLOOM!',1000)}}}
-function banner(s,ms){state.banner=s;state.bannerUntil=performance.now()+ms}
-function spinReels(){if(reels.spinning)return;reels.spinning=true;reels.start=performance.now();reels.locked=[false,false,false];reels.targets=[0,0,0].map(()=>[3,7,12,20][Math.floor(Math.random()*4)]);if(Math.random()<.34)reels.targets[1]=reels.targets[0];if(Math.random()<.12)reels.targets=[7,7,7];reels.reach=reels.targets[0]===reels.targets[1];}
-function finishReels(){let [a,b,c]=reels.targets,pair=a===b||b===c||a===c,triple=a===b&&b===c;reels.spinning=false;reels.values=[a,b,c];if(pair){state.fever=Math.min(1,state.fever+.5);state.tulipUntil=performance.now()+8000;award(250*globalMult(),310,380,'REEL HIT');banner(triple?'777 — OOATARI!':'PAIR HIT!',1000)}if(triple)startFever();}
-function startFever(){let now=performance.now();state.fever=1;state.feverUntil=Math.max(state.feverUntil,now)+20000;state.tulipUntil=Math.max(state.tulipUntil,now+20000);state.feverWin=0;state.flash=.16;state.hitStop=.08;state.shake=7;banner('FEVER!',1300)}
-function award(amount,x,y,label){amount=Math.max(0,amount);state.coins+=amount;state.income.push({t:performance.now(),v:amount});if(isFever())state.feverWin+=amount;popup(x,y,`${label?label+' ':''}+${fmt(amount)}`,amount>100?'#FFD026':'#bdfaff',amount>500);particle(x,y,amount>100?'#FFD026':'#22E5FF',8)}
-function resolveDie(d,pocket,mul,gauge){let pay=d.face===1?0:baseValue()*d.face*globalMult()*mul*(d.face===20?5:1);award(pay,d.x,d.y,pocket.toUpperCase());state.fever=Math.min(1,state.fever+gauge);addLog(d.face,pocket,pay);if(pocket==='heso')spinReels();if(pocket==='tulip')state.tulipUntil=Math.max(state.tulipUntil,performance.now()+2500);if(state.fever>=1&&!isFever())startFever();d.dead=true;}
-function physics(dt){for(const d of dice){d.trail.push({x:d.x,y:d.y});if(d.trail.length>7)d.trail.shift();d.vy+=1400*dt;let speed=Math.hypot(d.vx,d.vy),max=1250;if(speed>max){d.vx*=max/speed;d.vy*=max/speed}d.x+=d.vx*dt;d.y+=d.vy*dt;d.angle+=d.av*dt;
- if(d.x-d.r<30){d.x=30+d.r;d.vx=Math.abs(d.vx)*.55}else if(d.x+d.r>585){d.x=585-d.r;d.vx=-Math.abs(d.vx)*.55}if(d.y-d.r<35){d.y=35+d.r;d.vy=Math.abs(d.vy)*.48}
- for(const p of pins){let dx=d.x-p.x,dy=d.y-p.y,rr=d.r+6,ds=dx*dx+dy*dy;if(ds<rr*rr&&ds>.01){let dist=Math.sqrt(ds),nx=dx/dist,ny=dy/dist,over=rr-dist;d.x+=nx*over;d.y+=ny*over;let vn=d.vx*nx+d.vy*ny;if(vn<0){let j=-(1.52)*vn;d.vx+=nx*j;d.vy+=ny*j;let jitter=(Math.random()-.5)*.12,cs=Math.cos(jitter),sn=Math.sin(jitter),vx=d.vx;d.vx=vx*cs-d.vy*sn;d.vy=vx*sn+d.vy*cs;d.av+=(Math.random()-.5)*5;p.hit=.07;ripples.push({x:p.x,y:p.y,t:0});if(ripples.length>28)ripples.shift();particle(p.x,p.y,'#FFF4C2',2)}}}
- // pocket intake zones; y checks occur every 1/240s substep, preventing tunneling at capped velocity.
- if(d.y>410&&d.y<470&&Math.abs(d.x-310)<31&&d.vy>0)resolveDie(d,'heso',1.5,.08);
- else if(d.y>550&&d.y<625&&isTulip()&&((d.x>95&&d.x<190)||(d.x>430&&d.x<525)))resolveDie(d,'tulip',3,.05);
- else if(d.y>655&&d.y<720&&isFever()&&d.x>220&&d.x<400)resolveDie(d,'attacker',10,.03);
- else if(d.y>755){let pocket=d.x<150?'left slot':d.x>470?'right slot':'out',m=d.x<150?.5:d.x>470?2:.15;resolveDie(d,pocket,m,.01)}
- }for(let i=dice.length-1;i>=0;i--)if(dice[i].dead)dice.splice(i,1)}
-function update(dt,now){if(state.hitStop>0){state.hitStop-=dt;return}let rate=autoRate()*(isFever()?4:1);if(state.auto&&rate>0){state.autoAcc+=dt*rate;while(state.autoAcc>=1){launch(true);state.autoAcc--}}if(isFever()&&autoRate()===0){state.autoAcc+=dt*1.5;while(state.autoAcc>=1){launch(false);state.autoAcc--}}
- for(const p of pins)p.hit=Math.max(0,p.hit-dt);for(const r of ripples)r.t+=dt;while(ripples.length&&ripples[0].t>.22)ripples.shift();for(const p of particles)if(p.alive){p.life-=dt;if(p.life<=0)p.alive=false;else{p.vy+=250*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}}for(const p of popups)if(p.alive){p.life-=dt;if(p.life<=0)p.alive=false}
- if(reels.spinning){let e=(now-reels.start)/1000;for(let i=0;i<3;i++)if(!reels.locked[i]&&e>0.7+i*.4+(i===2&&reels.reach?1.4:0)){reels.locked[i]=true;reels.values[i]=reels.targets[i];state.shake=2}if(reels.locked.every(Boolean))finishReels()}
- if(!isFever()&&state.feverUntil>0){state.feverUntil=0;state.fever=0;state.feverWin=0}else if(state.fever>=1&&!isFever())startFever();state.flash=Math.max(0,state.flash-dt);state.shake=Math.max(0,state.shake-dt*12)}
-function neonPath(c,color,width,draw){c.save();c.globalCompositeOperation='lighter';for(const [w,a] of [[width*5,.12],[width*2.5,.3],[width,.9]]){c.strokeStyle=color;c.globalAlpha=a;c.lineWidth=w;c.beginPath();draw(c);c.stroke()}c.restore()}
-function resize(){let r=stage.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);canvas.style.width=r.width+'px';canvas.style.height=r.height+'px';W=r.width;H=r.height;sx=W/620;sy=H/800;staticLayer.width=canvas.width;staticLayer.height=canvas.height;preRender()}
-function preRender(){let c=staticCtx;c.setTransform(dpr*sx,0,0,dpr*sy,0,0);let g=c.createRadialGradient(310,360,30,310,400,470);g.addColorStop(0,'#141C38');g.addColorStop(1,'#080B16');c.fillStyle=g;c.fillRect(0,0,620,800);c.strokeStyle='#5c3b0b';c.lineWidth=18;c.beginPath();c.roundRect(15,12,590,780,55);c.stroke();c.strokeStyle='#e5b44b';c.lineWidth=4;c.stroke();neonPath(c,'#22E5FF',2,p=>{p.moveTo(49,705);p.bezierCurveTo(18,450,20,100,245,52)});
- c.fillStyle='#080b16';c.strokeStyle='#8b6826';c.lineWidth=4;c.beginPath();c.roundRect(205,275,210,125,18);c.fill();c.stroke();c.fillStyle='#141a2b';for(let i=0;i<3;i++){c.fillRect(225+i*62,305,48,60);c.strokeStyle='#d19b38';c.strokeRect(225+i*62,305,48,60)}
- c.fillStyle='#060813';c.beginPath();c.roundRect(260,720,100,55,20);c.fill();c.strokeStyle='#26314b';c.stroke();c.fillStyle='#d0e8ff';c.font='700 12px Segoe UI';c.textAlign='center';c.fillText('OUT',310,750);
- c.fillStyle='#071b24';c.strokeStyle='#22e5ff';c.lineWidth=3;c.beginPath();c.arc(310,446,31,0,Math.PI);c.lineTo(279,430);c.stroke();c.fillStyle='#bdfaff';c.font='800 11px Segoe UI';c.fillText('HESO',310,456);
- c.strokeStyle='#604716';c.fillStyle='#17111a';for(const x of [140,480]){c.beginPath();c.roundRect(x-35,570,70,42,10);c.fill();c.stroke()}c.fillStyle='#dbc265';c.fillText('×0.5',95,754);c.fillText('×2',525,754);
- for(const p of pins)drawPin(c,p.x,p.y,false)}
-function drawPin(c,x,y,flash){c.fillStyle='#5C3B0B';c.beginPath();c.arc(x,y,7,0,TAU);c.fill();let g=c.createRadialGradient(x-2,y-2,1,x,y,6);g.addColorStop(0,flash?'#fff':'#FFF4C2');g.addColorStop(.35,flash?'#fff':'#E5B44B');g.addColorStop(1,'#8b5c12');c.fillStyle=g;c.beginPath();c.arc(x,y,5,0,TAU);c.fill()}
-function drawD20(c,d){c.save();c.translate(d.x,d.y);if(d.glitch>performance.now())c.translate((Math.random()-.5)*6,0);let rot=d.angle,r=d.r;c.globalAlpha=.17;c.fillStyle=d.crit?'#FFD026':'#22E5FF';for(let i=0;i<d.trail.length-1;i++){let q=d.trail[i];c.beginPath();c.arc(q.x-d.x,q.y-d.y,2+i*.5,0,TAU);c.fill()}let pts=[];for(let i=0;i<6;i++){let a=rot-Math.PI/2+i*TAU/6;pts.push([Math.cos(a)*r,Math.sin(a)*r])}c.globalAlpha=1;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();let grad=c.createLinearGradient(-r,-r,r,r);if(d.crit){grad.addColorStop(0,'#ff2e93');grad.addColorStop(.45,'#ffd026');grad.addColorStop(1,'#22e5ff')}else if(d.face===1){grad.addColorStop(0,'#5b1728');grad.addColorStop(1,'#1b0c19')}else{grad.addColorStop(0,'#fff1d6');grad.addColorStop(1,'#b88c58')}c.fillStyle=grad;c.fill();c.strokeStyle=d.crit?'#fffbd5':'#3a2513';c.lineWidth=1.5;c.stroke();c.beginPath();c.moveTo(0,-r*.63);c.lineTo(r*.58,r*.37);c.lineTo(-r*.58,r*.37);c.closePath();c.fillStyle=d.crit?'#fff0a0':'#e4cda3';c.fill();c.stroke();for(let i=0;i<6;i++){c.beginPath();c.moveTo(0,0);c.lineTo(...pts[i]);c.stroke()}if(d.face===1){c.strokeStyle='#ff2a4b';c.beginPath();c.moveTo(-8,-9);c.lineTo(-2,-2);c.lineTo(-7,6);c.moveTo(7,-8);c.lineTo(1,1);c.lineTo(8,8);c.stroke()}c.rotate(clamp(-rot,-.384,.384));c.fillStyle=d.crit?'#6e2500':'#8B0E24';c.font=`900 ${d.face>9?13:15}px Consolas`;c.textAlign='center';c.textBaseline='middle';c.fillText(d.face,0,1);c.restore()}
-function drawMechanics(c,now){let bloom=isTulip(),fever=isFever();for(const x of [140,480]){c.save();c.translate(x,585);let a=bloom?.75:.15;c.fillStyle='#7d234e';c.strokeStyle='#ff2e93';c.lineWidth=3;for(const side of [-1,1]){c.save();c.rotate(side*a);c.beginPath();c.moveTo(0,15);c.lineTo(side*8,-18);c.lineTo(side*34,-32);c.lineTo(side*27,9);c.closePath();c.fill();c.stroke();c.restore()}c.restore()}
- let open=fever?1:0;c.fillStyle=open?'#ffb100':'#171016';c.strokeStyle=open?'#ffd026':'#74531b';c.lineWidth=4;c.beginPath();c.roundRect(220,665+open*25,180,35-open*20,7);c.fill();c.stroke();c.fillStyle=open?'#fff4b0':'#8e6d27';c.font='900 13px Bahnschrift';c.textAlign='center';c.fillText(open?'▼ ATTACKER ×10 ▼':'ATTACKER — SEALED',310,687+open*18);
- if(fever){for(let i=0;i<26;i++){let a=(i/26)*TAU,t=(now*.016+i)%26;c.fillStyle=t<4?'#fff7d6':i%2?'#ff2a4b':'#ffd026';let x=310+Math.cos(a)*285,y=400+Math.sin(a)*375;c.beginPath();c.arc(x,y,4,0,TAU);c.fill()}}}
-function drawReels(c,now){c.save();c.font='900 27px Consolas';c.textAlign='center';c.textBaseline='middle';for(let i=0;i<3;i++){let v=reels.values[i];if(reels.spinning&&!reels.locked[i])v=[3,7,12,20][Math.floor(now/55+i)%4];c.fillStyle=v===20?'#ffd026':'#eef6ff';c.fillText(v,249+i*62,335)}c.fillStyle='#7f91b5';c.font='800 9px Segoe UI';c.fillText(reels.spinning?(reels.reach?'CHANCE — REACH!':'SPINNING'):'HESO REELS',310,385);c.restore()}
-function render(now){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=isFever()?'#2A0810':'#080B16';ctx.fillRect(0,0,W,H);let sh=state.shake?(Math.random()-.5)*state.shake:0;ctx.save();ctx.translate(sh,sh);ctx.scale(sx,sy);ctx.drawImage(staticLayer,0,0,staticLayer.width,staticLayer.height,0,0,620,800);if(isFever()){ctx.fillStyle='rgba(115,10,15,.34)';ctx.fillRect(0,0,620,800);ctx.save();ctx.translate(310,390);ctx.rotate(now*.00025);ctx.globalCompositeOperation='lighter';for(let i=0;i<16;i++){ctx.rotate(TAU/16);ctx.fillStyle=i%2?'rgba(255,208,38,.07)':'rgba(255,255,255,.035)';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-18,-520);ctx.lineTo(18,-520);ctx.fill()}ctx.restore()}
- drawMechanics(ctx,now);drawReels(ctx,now);for(const p of pins)if(p.hit>0)drawPin(ctx,p.x,p.y,true);for(const r of ripples){let t=r.t/.22;ctx.strokeStyle=`rgba(255,244,194,${1-t})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(r.x,r.y,6+18*(1-(1-t)**3),0,TAU);ctx.stroke()}for(const d of dice)drawD20(ctx,d);for(const p of particles)if(p.alive){ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.color;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.PI/4);ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size);ctx.restore()}ctx.globalAlpha=1;for(const p of popups)if(p.alive){let t=1-p.life/p.max,scale=t<.15?lerp(.7,1.15,t/.15):lerp(1.15,1,Math.min(1,(t-.15)/.25));ctx.save();ctx.translate(p.x,p.y-42*(1-(1-t)**3));ctx.scale(scale,scale);ctx.font=`900 ${p.big?18:13}px Consolas`;ctx.textAlign='center';ctx.strokeStyle='#060913';ctx.lineWidth=4;ctx.strokeText(p.text,0,0);ctx.fillStyle=p.color;ctx.fillText(p.text,0,0);ctx.restore()}if(state.bannerUntil>now){ctx.textAlign='center';ctx.font='900 38px Impact';ctx.strokeStyle='#23050b';ctx.lineWidth=7;ctx.strokeText(state.banner,310,170);ctx.fillStyle=state.banner.includes('NAT 1')?'#ff2a4b':'#ffd026';ctx.fillText(state.banner,310,170)}ctx.restore();if(state.flash>0){ctx.fillStyle=`rgba(255,255,255,${Math.min(.85,state.flash*6)})`;ctx.fillRect(0,0,W,H)}}
-function cost(u,level=u.level){return Math.ceil(u.base*Math.pow(u.growth,level))}function quote(u,bulk){let qty=0,total=0,max=bulk==='max'?999:bulk;while(qty<max){let c=cost(u,u.level+qty);if(total+c>state.coins)break;total+=c;qty++}if(bulk!=='max'&&qty<bulk){total=0;for(let i=0;i<bulk;i++)total+=cost(u,u.level+i);qty=bulk}return{qty,total}}
-function buy(id){let u=upgrades.find(x=>x.id===id),q=quote(u,state.bulk);if(q.qty<1||state.coins<q.total)return;state.coins-=q.total;u.level+=q.qty;renderCards();updateUi(performance.now())}
-function renderCards(){ui.cards.innerHTML=upgrades.map(u=>{let q=quote(u,state.bulk),can=q.qty>0&&state.coins>=q.total;return `<div class="card"><div class="icon">${u.icon}</div><div><h3>${u.name} <span class="level mono">LV.${u.level}</span></h3><p>${u.desc()}</p></div><button class="buy ${can?'afford':''}" data-buy="${u.id}" ${can?'':'disabled'}>${state.bulk==='max'&&q.qty?`+${q.qty} `:''}${fmt(q.total||cost(u))}</button></div>`}).join('');ui.cards.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buy(b.dataset.buy))}
-function renderLog(){ui.log.innerHTML=state.logs.length?state.logs.map(r=>`<div class="roll ${r.face===20?'crit':r.face===1?'curse':''}"><b>${r.face===20?'NAT 20!':r.face===1?'NAT 1':`D20 · ${r.face}`}</b><span class="mono">${r.pocket} +${fmt(r.pay)}</span></div>`).join(''):'<div class="roll"><span>Waiting for first roll…</span></div>'}
-function updateUi(now){let fever=isFever(),recent=state.income.filter(x=>now-x.t<=5000);state.income=recent;let per=recent.reduce((a,x)=>a+x.v,0)/5;ui.coins.textContent=fmt(state.coins);ui.rate.textContent=`+${fmt(per)} / sec`;ui.cap.textContent=`D20 ${dice.length} / ${diceCap()}`;ui.mult.textContent=`x${globalMult().toFixed(2)}`;ui.status.textContent=fever?`FEVER · ${Math.ceil((state.feverUntil-now)/1000)}s`:isTulip()?`TULIPS BLOOM · ${Math.ceil((state.tulipUntil-now)/1000)}s`:reels.spinning?'REELS SPINNING':'CABINET READY';let g=fever?clamp((state.feverUntil-now)/20000,0,1):state.fever;ui.gauge.style.width=(g*100)+'%';ui.feverPct.textContent=fever?`${Math.ceil((state.feverUntil-now)/1000)}s`:`${Math.floor(g*100)}%`;ui.feverLabel.textContent=fever?'FEVER ACTIVE':'FEVER CHARGE';ui.pity.style.width=state.pity+'%';ui.pityText.textContent=`${state.pity} / 100`;ui.drop.disabled=dice.length>=diceCap();ui.bigwin.classList.toggle('show',fever);ui.bigwinValue.textContent='+'+fmt(state.feverWin);renderCards()}
-ui.drop.onclick=()=>launch();canvas.onclick=()=>launch();addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat){e.preventDefault();launch()}});ui.auto.onclick=()=>{state.auto=!state.auto;ui.auto.classList.toggle('on',state.auto);ui.auto.setAttribute('aria-pressed',state.auto);ui.autoState.textContent=state.auto?'ON':'OFF'};document.querySelectorAll('[data-bulk]').forEach(b=>b.onclick=()=>{state.bulk=b.dataset.bulk==='max'?'max':+b.dataset.bulk;document.querySelectorAll('[data-bulk]').forEach(x=>x.classList.toggle('active',x===b));renderCards()});addEventListener('resize',resize);
-let last=performance.now(),acc=0,FIX=1/120;function loop(now){let dt=Math.min(.05,(now-last)/1000);last=now;acc+=dt;let steps=0;while(acc>=FIX&&steps<8){physics(FIX/2);physics(FIX/2);update(FIX,now);acc-=FIX;steps++}render(now);if(now-state.lastUi>150){updateUi(now);state.lastUi=now}requestAnimationFrame(loop)}resize();renderLog();renderCards();requestAnimationFrame(loop);
+const BEZEL_COLL_POLY = [
+  [221, 275], [310, 258], [399, 275], [415, 291], [415, 384],
+  [399, 400], [221, 400], [205, 384], [205, 291]
+];
+const ATTACKER_SEALED_POLY = [
+  [220, 665], [310, 650], [400, 665], [400, 720], [220, 720]
+];
+const ATTACKER_SIDE_WALLS = [
+  [[220, 665], [220, 720]],
+  [[400, 665], [400, 720]]
+];
+const BOTTOM_DIVIDERS = [
+  [[150, 735], [150, 775]],
+  [[470, 735], [470, 775]]
+];
+const HESO_FUNNEL_RAILS = [
+  [[196, 440], [256, 445]],
+  [[424, 440], [364, 445]]
+];
+
+// Revised 124-pin routed field (REVIEW Art Correction 2):
+// 28 crown + 32 left shoulder + 28 right shoulder + 16 center/heso + 20 lower/tulip = 124 pins.
+// Verified 0/400 stuck launches, 100% exit above y=90, 100% crown contact, balanced L/C/R & pocket shares.
+const pins = (() => {
+  const fin2 = (x, y, dx, dy) => [[x, y], [x + dx, y + dy]];
+  const fin3 = (x, y, dx, dy) => [[x, y], [x + dx, y + dy], [x + 2*dx, y + 2*dy]];
+  const crown = [
+    [146,126],[202,114],[258,108],[314,106],[368,108],[418,106],[478,128],
+    [140,168],[192,158],[246,164],[300,156],[354,164],[408,156],[464,166],[520,168],
+    [156,204],[210,197],[264,204],[322,196],[376,204],[430,197],[484,204],[538,198],
+    [411,120],[361,122],[307,120],[251,122],[195,128]
+  ];
+  const leftShoulder = [
+    ...fin3(86,232,8,13), ...fin3(86,296,8,13), ...fin3(86,360,8,13), ...fin3(86,424,8,13), ...fin3(86,488,8,13),
+    ...fin3(148,248,7,13), ...fin3(146,312,7,13), ...fin3(148,376,7,13), ...fin3(146,442,7,13), ...fin3(148,504,7,13),
+    [114,528],[210,524]
+  ];
+  const rightShoulder = [
+    ...fin3(548,218,-8,13), ...fin3(548,284,-8,13), ...fin3(548,350,-8,13), ...fin3(548,416,-8,13), ...fin3(546,482,-8,13),
+    ...fin3(482,250,-7,13), ...fin3(484,322,-7,13), ...fin3(482,394,-7,13), ...fin3(484,466,-7,13),
+    [416,518]
+  ];
+  const centerHeso = [
+    [264,226],[336,220],[386,232],
+    [202,442],[226,445],[250,448],
+    [418,442],[394,445],[370,448],
+    [278,405],[342,405],
+    [254,500],[366,500],[310,510],[262,550],[358,550]
+  ];
+  const lowerTulip = [
+    [84,556],[208,556],[412,556],[536,556],
+    ...fin2(246,590,10,14), ...fin2(374,590,-10,14), ...fin2(182,626,-10,14), ...fin2(438,626,10,14),
+    [310,568],[256,616],[364,616],[310,618],
+    [96,654],[158,688],[462,688],[524,654]
+  ];
+  const list = [];
+  const pushZone = (arr, zone) => arr.forEach(([x, y]) => list.push({ x, y, zone, hit: 0 }));
+  pushZone(crown, 'crown');
+  pushZone(leftShoulder, 'left');
+  pushZone(rightShoulder, 'right');
+  pushZone(centerHeso, 'center');
+  pushZone(lowerTulip, 'lower');
+  return list;
+})();
+
+// Explicit game state with unified gameplay clock `simTime` (REVIEW bugs 3, 5, 6, 12).
+const state = {
+  simTime: 0,
+  realTime: 0,
+  mode: 'normal', // 'normal' | 'fever'
+  coins: 25,
+  income: [],
+  charge: 0,      // Normal-mode Fever charge (0..1)
+  nextCharge: 0,  // Next-Fever charge earned during Fever (0..1)
+  feverStart: 0,
+  feverUntil: 0,
+  feverWin: 0,
+  feverBlend: 0,  // Smooth 180ms transition (0..1) for burgundy bg, rays, and bezel wings
+  attackerOpen: 0,// Smooth 180ms slide (0..1 -> 45px upward)
+  tulipOpen: 0,   // Smooth tulip hinge anim (0..1.10..1.0 over 180ms/260ms)
+  tulipAnimState: 'closed', // 'closed' | 'opening' | 'open' | 'closing'
+  tulipAnimT: 0,
+  tulipAnimFrom: 0,
+  bigwinPunch: 0, // 200ms 1->1.18->1 punch timer retriggered on every attacker intake
+  pity: 0,
+  tulipUntil: 0,
+  pityBloomUntil: 0,
+  auto: false,
+  autoAcc: 0,
+  bulk: 1,
+  hitStop: 0,     // 80ms real-time freeze deadline
+  flashTimer: 0,  // 60ms independent white impact flash (alpha 0.85 -> 0)
+  shakeTimer: 0,  // 200ms independent 6px decaying camera shake
+  banner: '',
+  bannerColor: '#FFD026',
+  bannerUntil: 0,
+  logs: [],
+  lastUiReal: 0,
+  nextDieId: 1,
+  qa: {
+    launched: 0, released: 0, above90: 0, crownHits: 0,
+    leftShoulder: 0, centerZone: 0, rightShoulder: 0,
+    hesoHits: 0, queuedSpins: 0, queueFullConverts: 0, feverEntries: 0,
+    pockets: { heso: 0, tulip: 0, attacker: 0, 'left slot': 0, 'right slot': 0, out: 0 }
+  }
+};
+
+// Mechanical reel state with 4-deep horyū queue and lock-driven Reach (REVIEW bug 5 + art correction 7).
+const reels = {
+  spinning: false,
+  startSim: 0,
+  values: [7, 7, 7],
+  targets: [7, 7, 7],
+  locked: [true, true, true],
+  lockTimes: [0.7, 1.1, 1.5],
+  reachActive: false, // Becomes true ONLY once reels 0 & 1 actually lock with matching values
+  reachStartSim: 0,
+  stripPos: [56, 56, 56], // 1 -> symbol 7
+  overshootT: [0, 0, 0],
+  queue: [] // Max 4 queued spin credits: each { tier: 'normal' | 'hot' | 'rainbow' }
+};
+
+const upgrades = [
+  { id: 'base', name: 'Base Value', icon: 'B', level: 0, base: 12, growth: 1.6, maxLevel: null },
+  { id: 'rate', name: 'Auto-Drop Rate', icon: 'A', level: 0, base: 45, growth: 1.8, maxLevel: null },
+  { id: 'mult', name: 'Global Multiplier', icon: '×', level: 0, base: 80, growth: 2.2, maxLevel: null },
+  { id: 'cap',  name: 'Dice Cap', icon: 'D', level: 0, base: 120, growth: 2.5, maxLevel: 8 }
+];
+
+const isFever = () => state.mode === 'fever';
+const isTulip = () => state.mode === 'fever' || state.simTime < state.tulipUntil;
+const baseValue = () => 1 + upgrades[0].level;
+const autoRate = () => upgrades[1].level * 0.2;
+const diceCap = () => Math.min(24, 8 + upgrades[3].level * 2);
+const globalMult = (withFever = true) => (1 + upgrades[2].level * 0.1) * (withFever && isFever() ? 2 : 1);
+
+function fmt(n, isRate = false) {
+  if (!isFinite(n)) return '0';
+  const a = Math.abs(n);
+  for (const [v, s] of [[1e15,'Qa'],[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']]) {
+    if (a >= v) return (n / v).toFixed(a >= v * 100 ? 0 : a >= v * 10 ? 1 : 2).replace(/\.0+$/, '') + s;
+  }
+  if (isRate && a < 100) return n.toFixed(1);
+  return Math.floor(n).toLocaleString();
+}
+
+// Bounded pools (zero per-frame GC spikes).
+const dice = [];
+const ripples = [];
+const particles = Array.from({ length: 160 }, () => ({ alive: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, max: 0.5, color: '#fff', size: 3, grav: 250, mote: false }));
+const popups = Array.from({ length: 30 }, () => ({ alive: false, x: 0, y: 0, text: '', color: '#fff', life: 0, max: 0.65, big: false, pocketKey: '', bornSim: -9, amount: 0, count: 1 }));
+// Reusable scratch arrays for 9-vertex D20 mesh (zero per-frame allocations).
+const d20O = Array.from({ length: 6 }, () => [0, 0]);
+const d20I = Array.from({ length: 3 }, () => [0, 0]);
+
+function takePool(pool) {
+  for (let i = 0; i < pool.length; i++) {
+    if (!pool[i].alive) { pool[i].alive = true; return pool[i]; }
+  }
+  pool[0].alive = true;
+  return pool[0];
+}
+
+function emitParticles(x, y, color, count = 5, speedMin = 60, speedMax = 210, maxLife = 0.55) {
+  for (let i = 0; i < count; i++) {
+    const p = takePool(particles);
+    const a = Math.random() * TAU;
+    const sp = speedMin + Math.random() * (speedMax - speedMin);
+    p.x = x; p.y = y;
+    p.vx = Math.cos(a) * sp; p.vy = Math.sin(a) * sp;
+    p.max = maxLife * (0.65 + Math.random() * 0.45);
+    p.life = p.max;
+    p.color = color;
+    p.size = 2.2 + Math.random() * 2.6;
+    p.grav = 250;
+    p.mote = false;
+  }
+}
+
+function emitNat1Motes(x, y) {
+  // Art Correction 8: 6 violet/crimson motes (#672C75 / #FF2A4B) over 300ms.
+  for (let i = 0; i < 6; i++) {
+    const p = takePool(particles);
+    const a = (i / 6) * TAU + (Math.random() - 0.5) * 0.4;
+    const sp = 42 + Math.random() * 68;
+    p.x = x + Math.cos(a) * 6;
+    p.y = y + Math.sin(a) * 6;
+    p.vx = Math.cos(a) * sp;
+    p.vy = Math.sin(a) * sp - 24;
+    p.max = 0.30;
+    p.life = 0.30;
+    p.color = i % 2 === 0 ? '#672C75' : '#FF2A4B';
+    p.size = 3.6 + Math.random() * 1.6;
+    p.grav = -40;
+    p.mote = true;
+  }
+}
+
+function showPopup(x, y, text, color = '#FFFFFF', big = false, pocketKey = '', amount = 0) {
+  // Art Correction 8: coalesce simultaneous same-pocket labels within 100ms during Fever.
+  if (isFever() && pocketKey) {
+    for (let i = 0; i < popups.length; i++) {
+      const q = popups[i];
+      if (q.alive && q.pocketKey === pocketKey && (state.simTime - q.bornSim) <= 0.10) {
+        q.amount += amount;
+        q.count += 1;
+        q.bornSim = state.simTime;
+        q.life = 0.65;
+        q.max = 0.65;
+        q.big = q.big || big;
+        q.text = `${pocketKey.toUpperCase()} ×${q.count} +${fmt(q.amount)}`;
+        q.color = color;
+        return;
+      }
+    }
+  }
+  const p = takePool(popups);
+  p.x = clamp(x, 76, BOARD_W - 76);
+  p.y = clamp(y, 85, BOARD_H - 40);
+  p.text = text;
+  p.color = color;
+  p.max = 0.65; // Art Correction 8: 42px drift over 650ms
+  p.life = 0.65;
+  p.big = big;
+  p.pocketKey = pocketKey;
+  p.bornSim = state.simTime;
+  p.amount = amount;
+  p.count = 1;
+}
+
+function showBanner(text, sec, color = '#FFD026') {
+  state.banner = text;
+  state.bannerColor = color;
+  state.bannerUntil = state.simTime + sec;
+}
+
+function triggerImpact(withHitStop = true, withFlash = true, withShake = true) {
+  if (withHitStop) state.hitStop = Math.max(state.hitStop, 0.08);   // 80ms real-time freeze
+  if (withFlash) state.flashTimer = 0.06;                            // 60ms white flash 0.85 -> 0
+  if (withShake) state.shakeTimer = 0.20;                            // 200ms 6px decaying shake
+}
+
+function addCharge(delta) {
+  if (delta <= 0) return;
+  if (state.mode === 'fever') {
+    state.nextCharge = clamp(state.nextCharge + delta, 0, 1);
+  } else {
+    state.charge = clamp(state.charge + delta, 0, 1);
+  }
+}
+
+function extendTulipBloom(sec, isPity = false) {
+  // Bug 6: all temporary bloom updates MUST use Math.max(existing, requested).
+  state.tulipUntil = Math.max(state.tulipUntil, state.simTime + sec);
+  if (isPity) state.pityBloomUntil = Math.max(state.pityBloomUntil, state.simTime + sec);
+}
+
+// Explicit Normal -> Fever transition (REVIEW bug 6).
+function enterFever() {
+  if (state.mode === 'fever') return; // Never extend timer or clear feverWin during active Fever!
+  state.mode = 'fever';
+  state.feverStart = state.simTime;
+  state.feverUntil = state.simTime + FEVER_DURATION; // Exactly 20.0s
+  state.charge = 0;
+  state.nextCharge = 0;
+  state.feverWin = 0;
+  state.qa.feverEntries++;
+  extendTulipBloom(FEVER_DURATION);
+  triggerImpact(true, true, true);
+  state.bigwinPunch = 0.20;
+  showBanner('FEVER!', 1.3, '#FFD026');
+}
+
+function forceFeverClean() {
+  state.mode = 'normal';
+  state.feverUntil = 0;
+  state.charge = 1;
+  enterFever();
+}
+
+function addLog(face, pocket, pay) {
+  state.logs.unshift({ face, pocket, pay });
+  if (state.logs.length > 5) state.logs.length = 5;
+  renderLog();
+}
+
+function renderLog() {
+  ui.log.innerHTML = state.logs.length
+    ? state.logs.map(r =>
+        `<div class="roll ${r.face === 20 ? 'crit' : r.face === 1 ? 'curse' : ''}">` +
+        `<b>${r.face === 20 ? 'NAT 20!' : r.face === 1 ? 'NAT 1' : `D20 · ${r.face}`}</b>` +
+        `<span class="mono">${r.pocket} +${fmt(r.pay)}</span></div>`
+      ).join('')
+    : '<div class="roll"><span>Waiting for first roll…</span></div>';
+}
+
+function launch(isAuto = false, forcedFace = 0) {
+  if (dice.length >= diceCap()) return;
+  if (isAuto && (!state.auto || autoRate() <= 0)) return;
+  const face = forcedFace || (1 + Math.floor(Math.random() * 20));
+  const trail = Array.from({ length: TRAIL_LEN }, () => ({ x: 55, y: 690 }));
+  // Centered on 1450 px/s (spread 1345..1555, always >1328 min and <=1600 ceiling).
+  const v0 = clamp(LAUNCH_SPEED + (Math.random() - 0.5) * 210, 1345, LAUNCH_CEIL);
+  const d = {
+    id: state.nextDieId++,
+    x: 55, y: 690, vx: 0, vy: 0,
+    r: DIE_PHYS_R, visR: DIE_VIS_R,
+    face,
+    angle: (Math.random() - 0.5) * 0.4,
+    av: 5.5 * (Math.random() - 0.5),
+    numAngle: 0, numVel: 0,
+    trail, trailHead: 0, trailCount: 1, trailAccum: 0,
+    guide: true, guideT: 0, guideSpeed: v0,
+    feverDie: isFever(),
+    crit: face === 20,
+    starburstUntil: face === 20 ? state.simTime + 0.35 : 0, // 350ms 8-spike starburst
+    glitchUntil: face === 1 ? state.simTime + 0.14 : 0,     // 140ms ±3px shudder
+    catching: false, catchElapsed: 0, catchScale: 1, catchSnap: null,
+    resolved: false, dead: false,
+    visitedL: false, visitedC: false, visitedR: false
+  };
+  dice.push(d);
+  state.qa.launched++;
+
+  if (face === 20) {
+    triggerImpact(true, true, true);
+    showBanner('CRIT 20!', 0.9, '#FFD026');
+    addCharge(0.25);
+    emitParticles(55, 690, '#FFD026', 10);
+  } else if (face === 1) {
+    showBanner('NAT 1', 0.7, '#FF2A4B');
+    emitNat1Motes(55, 690);
+    state.pity += 15;
+    extendTulipBloom(8.0);
+    if (state.pity >= 100) {
+      state.pity = 0;
+      extendTulipBloom(10.0, true);
+      showBanner('PITY BLOOM!', 1.0, '#FF2E93');
+    }
+  }
+}
+
+function requestHesoSpin(face) {
+  const tier = face === 20 ? 'rainbow' : face >= 18 ? 'hot' : 'normal';
+  if (!reels.spinning) {
+    startReelSpin(tier);
+  } else if (reels.queue.length < 4) {
+    reels.queue.push({ tier });
+    state.qa.queuedSpins++;
+  } else {
+    // REVIEW bug 5: when 4-deep queue is full, convert spin credit into +8% charge + explicit message.
+    addCharge(0.08);
+    state.qa.queueFullConverts++;
+    showPopup(310, 396, 'QUEUE FULL +8%', '#22E5FF', true);
+  }
+}
+
+function startReelSpin(tier = 'normal') {
+  reels.spinning = true;
+  reels.startSim = state.simTime;
+  reels.locked = [false, false, false];
+  reels.lockTimes = [...REEL_TABLE.lockTimes];
+  reels.reachActive = false; // Strictly lock-driven; NEVER revealed at spin start!
+  reels.reachStartSim = 0;
+  reels.overshootT = [0, 0, 0];
+  const syms = REEL_TABLE.symbols;
+  const t = [
+    syms[Math.floor(Math.random() * syms.length)],
+    syms[Math.floor(Math.random() * syms.length)],
+    syms[Math.floor(Math.random() * syms.length)]
+  ];
+  if (Math.random() < REEL_TABLE.pairBias) t[1] = t[0];
+  if (Math.random() < REEL_TABLE.tripleOverride || tier === 'rainbow') {
+    const pick = tier === 'rainbow' ? 20 : 7;
+    t[0] = pick; t[1] = pick; t[2] = pick;
+  }
+  reels.targets = t;
+}
+
+function finishReels() {
+  const [a, b, c] = reels.targets;
+  const pair = (a === b || b === c || a === c);
+  const triple = (a === b && b === c);
+  reels.spinning = false;
+  reels.reachActive = false;
+  reels.values = [a, b, c];
+
+  if (pair) {
+    // REVIEW bug 10: scale reel bonus to 25 * baseValue * globalMult (instead of flat 250).
+    const bonus = 25 * baseValue() * globalMult();
+    extendTulipBloom(8.0);
+    awardCoins(bonus, 310, 372, triple ? '777 BONUS' : 'REEL HIT', '#FFD026', true, '');
+
+    if (triple) {
+      if (state.mode === 'fever') {
+        // REVIEW bug 6: during active Fever, triples grant reel bonus + +50% next-charge WITHOUT extending timer or resetting feverWin!
+        addCharge(0.50);
+        showBanner(`${a}${b}${c} · +50% NEXT!`, 1.0, '#FFD026');
+      } else {
+        addCharge(1.0);
+        showBanner(`${a}${b}${c} · OOATARI!`, 1.1, '#FFD026');
+        enterFever();
+      }
+    } else {
+      addCharge(0.50);
+      showBanner('PAIR HIT!', 0.9, '#22C55E');
+    }
+  }
+
+  // Consume next queued horyū credit on completion.
+  if (reels.queue.length > 0) {
+    const next = reels.queue.shift();
+    startReelSpin(next.tier);
+  }
+}
+
+function awardCoins(amount, x, y, popupText, color, big = false, pocketKey = '') {
+  amount = Math.max(0, amount);
+  state.coins += amount;
+  state.income.push({ t: state.simTime, v: amount });
+  if (state.mode === 'fever') {
+    state.feverWin += amount;
+    ui.bigwinValue.textContent = '+' + fmt(state.feverWin);
+  }
+  showPopup(x, y, `${popupText} +${fmt(amount)}`, color, big, pocketKey, amount);
+  emitParticles(x, y, color === '#FFFFFF' ? '#22E5FF' : color, big ? 10 : 6);
+}
+
+function beginCatch(d, xCross, mouthY, pocket, mul, gauge) {
+  if (d.catching || d.resolved) return;
+  d.catching = true;
+  d.catchElapsed = 0;
+  d.catchScale = 1;
+  d.vx = 0; d.vy = 0; d.av = 0;
+  d.numAngle = 0; d.numVel = 0; // Snap numeral cleanly upright to 0°!
+  d.x = xCross;
+  d.y = Math.min(mouthY + 10, BOARD_H - 22);
+  d.catchSnap = { pocket, mul, gauge, x: d.x, y: mouthY };
+  // Die-attached special roll catch treatments (REVIEW bug 8 + art correction 8).
+  if (d.face === 20) {
+    d.starburstUntil = state.simTime + 0.35;
+    emitParticles(d.x, d.y, '#FFD026', 10);
+  } else if (d.face === 1) {
+    d.glitchUntil = state.simTime + 0.14;
+    emitNat1Motes(d.x, d.y);
+  } else {
+    emitParticles(d.x, d.y, pocket === 'attacker' ? '#FFD026' : pocket === 'tulip' ? '#FF2E93' : '#22E5FF', 5);
+  }
+}
+
+function resolveCaughtDie(d) {
+  if (d.resolved) return;
+  d.resolved = true;
+  d.dead = true;
+  const { pocket, mul, gauge, x, y } = d.catchSnap;
+  // Nat 1 pays 0 coins, but still grants ordinary pocket charge (defensible consolation rule per REVIEW bug 11).
+  const pay = d.face === 1 ? 0 : baseValue() * d.face * globalMult() * mul * (d.face === 20 ? 5 : 1);
+
+  // Semantic popup color hierarchy (REVIEW art correction 8 — never threshold by amount > 100!).
+  let color = '#FFFFFF';
+  let big = false;
+  if (d.face === 1) { color = '#FF6B84'; }
+  else if (d.face === 20 || pocket === 'attacker') { color = '#FFD026'; big = true; }
+  else if (pocket === 'heso' || pocket === 'tulip') { color = '#22C55E'; big = pocket === 'tulip'; }
+  else if (pocket === 'left slot' || pocket === 'right slot') { color = '#22E5FF'; }
+
+  const pLabel = pocket.toUpperCase();
+  const textPrefix = d.face === 1 ? `NAT 1 · ${pLabel}` : `D20 ${d.face} · ${pLabel}`;
+  awardCoins(pay, x, y - 6, textPrefix, color, big, pocket);
+  addCharge(gauge);
+  addLog(d.face, pocket, pay);
+
+  if (state.qa.pockets[pocket] != null) state.qa.pockets[pocket]++;
+  if (pocket === 'heso') {
+    state.qa.hesoHits++;
+    requestHesoSpin(d.face);
+  } else if (pocket === 'tulip') {
+    extendTulipBloom(2.5);
+  } else if (pocket === 'attacker') {
+    // Art Correction 6: retrigger 1 -> 1.18 -> 1 counter punch over 200ms on EVERY attacker intake!
+    state.bigwinPunch = 0.20;
+  }
+}
+
+// Swept circle-vs-circle time of impact solver (REVIEW bug 12).
+function solveCircleTOI(x0, y0, dx, dy, cx, cy, R) {
+  const fx = x0 - cx, fy = y0 - cy;
+  const c = fx * fx + fy * fy - R * R;
+  if (c <= 0) return 0; // Already overlapping at substep start
+  const a = dx * dx + dy * dy;
+  if (a < 1e-10) return -1;
+  const b = 2 * (fx * dx + fy * dy);
+  if (b >= 0) return -1; // Moving away
+  const disc = b * b - 4 * a * c;
+  if (disc < 0) return -1;
+  const t = (-b - Math.sqrt(disc)) / (2 * a);
+  return (t >= 0 && t <= 1) ? t : -1;
+}
+
+function deterministicNormal(dx, dy, d) {
+  const ds = dx * dx + dy * dy;
+  if (ds > 1e-6) {
+    const dist = Math.sqrt(ds);
+    return [dx / dist, dy / dist, dist];
+  }
+  const sp = Math.hypot(d.vx, d.vy);
+  if (sp > 1e-4) return [-d.vx / sp, -d.vy / sp, 0];
+  return [d.id % 2 ? 0.7071 : -0.7071, -0.7071, 0];
+}
+
+function clampFieldSpeed(d) {
+  const sp = Math.hypot(d.vx, d.vy);
+  if (sp > FIELD_CEIL) {
+    const k = FIELD_CEIL / sp;
+    d.vx *= k; d.vy *= k;
+  }
+}
+
+function collideSegment(d, a, b, rad, rest) {
+  const abx = b[0] - a[0], aby = b[1] - a[1], l2 = abx * abx + aby * aby || 1;
+  const t = clamp(((d.x - a[0]) * abx + (d.y - a[1]) * aby) / l2, 0, 1);
+  const cx = a[0] + abx * t, cy = a[1] + aby * t;
+  const dx = d.x - cx, dy = d.y - cy, ds = dx * dx + dy * dy, rr = d.r + rad;
+  if (ds < rr * rr) {
+    const [nx, ny] = deterministicNormal(dx, dy, d);
+    d.x = cx + nx * rr;
+    d.y = cy + ny * rr;
+    const vn = d.vx * nx + d.vy * ny;
+    if (vn < 0) {
+      d.vx -= (1 + rest) * vn * nx;
+      d.vy -= (1 + rest) * vn * ny;
+      clampFieldSpeed(d);
+    }
+  }
+}
+
+function collidePoly(d, poly, rest) {
+  for (let i = 0; i < poly.length; i++) {
+    collideSegment(d, poly[i], poly[(i + 1) % poly.length], 0, rest);
+  }
+}
+
+function collideDomeInterior(d) {
+  for (let i = 0; i < domeInnerPoly.length - 1; i++) {
+    const a = domeInnerPoly[i], b = domeInnerPoly[i + 1];
+    const abx = b[0] - a[0], aby = b[1] - a[1], l = Math.hypot(abx, aby) || 1;
+    const inx = -aby / l, iny = abx / l;
+    const along = ((d.x - a[0]) * abx + (d.y - a[1]) * aby) / (l * l);
+    if (along >= -0.05 && along <= 1.05) {
+      const t = clamp(along, 0, 1);
+      const cx = a[0] + abx * t, cy = a[1] + aby * t;
+      const dx = d.x - cx, dy = d.y - cy;
+      const signed = dx * inx + dy * iny;
+      if (signed < d.r && (dx * dx + dy * dy) < (d.r + 32) * (d.r + 32)) {
+        d.x += inx * (d.r - signed);
+        d.y += iny * (d.r - signed);
+        const vn = d.vx * inx + d.vy * iny;
+        if (vn < 0) {
+          d.vx -= 1.55 * vn * inx;
+          d.vy -= 1.55 * vn * iny;
+          clampFieldSpeed(d);
+        }
+      }
+    }
+  }
+}
+
+function sampleTrail(d, dt) {
+  // Sample 7-position comet ribbon at ~60Hz (~115ms span) so the tapered ribbon is crisp and visible behind flying dice!
+  d.trailAccum += dt;
+  if (d.trailAccum >= 0.016) {
+    d.trailAccum -= 0.016;
+    const slot = d.trail[d.trailHead];
+    slot.x = d.x; slot.y = d.y;
+    d.trailHead = (d.trailHead + 1) % TRAIL_LEN;
+    if (d.trailCount < TRAIL_LEN) d.trailCount++;
+  }
+}
+
+function physics(dt) {
+  const feverNow = isFever();
+  const tulipNow = isTulip();
+
+  for (let di = 0; di < dice.length; di++) {
+    const d = dice[di];
+    if (d.dead) continue;
+
+    // Catch presentation state: 120ms snap-upright + 1 -> 1.25 -> 1 pop, zero collisions (REVIEW bugs 4 + 8).
+    if (d.catching) {
+      d.catchElapsed += dt;
+      const u = clamp(d.catchElapsed / CATCH_DURATION, 0, 1);
+      d.catchScale = u < 0.45 ? lerp(1, 1.25, u / 0.45) : lerp(1.25, 1, (u - 0.45) / 0.55);
+      d.numAngle = 0;
+      if (d.catchElapsed >= CATCH_DURATION) resolveCaughtDie(d);
+      continue;
+    }
+
+    // Guided launch phase: tangential gravity along shared centerline, field contacts suppressed until release (REVIEW bug 1).
+    if (d.guide) {
+      let remain = d.guideSpeed * dt;
+      while (remain > 0 && d.guide) {
+        const i = Math.min(guidePts.length - 2, Math.floor(d.guideT));
+        let t = d.guideT - i;
+        const a = guidePts[i], b = guidePts[i + 1];
+        const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+        const step = Math.min(remain, len * (1 - t));
+        t += step / len;
+        d.guideT = i + t;
+        d.x = lerp(a[0], b[0], t);
+        d.y = lerp(a[1], b[1], t);
+        const tx = (b[0] - a[0]) / len, ty = (b[1] - a[1]) / len;
+        d.guideSpeed = clamp(d.guideSpeed + GRAVITY * ty * dt, 80, LAUNCH_CEIL);
+        d.vx = tx * d.guideSpeed;
+        d.vy = ty * d.guideSpeed;
+        remain -= step;
+        if (t >= 0.9999) {
+          d.guideT = i + 1;
+          if (i + 1 >= guidePts.length - 1) {
+            d.guide = false;
+            state.qa.released++;
+            if (d.y < 90) state.qa.above90++;
+          }
+        }
+      }
+      d.angle += d.av * dt;
+      sampleTrail(d, dt);
+      continue;
+    }
+
+    // Free-field physics substep with swept pin/bumper TOI + deterministic separation (REVIEW bug 12).
+    const prevX = d.x, prevY = d.y;
+    d.vy += GRAVITY * dt;
+    clampFieldSpeed(d);
+
+    let dxMove = d.vx * dt, dyMove = d.vy * dt;
+    let bestT = 2, hitPin = null, hitBumper = false;
+
+    const bT = solveCircleTOI(prevX, prevY, dxMove, dyMove, BUMPER_X, BUMPER_Y, d.r + BUMPER_R);
+    if (bT >= 0 && bT < bestT) { bestT = bT; hitBumper = true; hitPin = null; }
+
+    const pinRR = d.r + PIN_R;
+    for (let pi = 0; pi < pins.length; pi++) {
+      const p = pins[pi];
+      // Fast AABB reject before quadratic TOI.
+      if (Math.abs(prevX - p.x) > pinRR + Math.abs(dxMove) + 1) continue;
+      if (Math.abs(prevY - p.y) > pinRR + Math.abs(dyMove) + 1) continue;
+      const t = solveCircleTOI(prevX, prevY, dxMove, dyMove, p.x, p.y, pinRR);
+      if (t >= 0 && t < bestT) { bestT = t; hitPin = p; hitBumper = false; }
+    }
+
+    if (bestT <= 1) {
+      d.x = prevX + dxMove * bestT;
+      d.y = prevY + dyMove * bestT;
+      if (hitBumper) {
+        const [nx, ny] = deterministicNormal(d.x - BUMPER_X, d.y - BUMPER_Y, d);
+        d.x = BUMPER_X + nx * (d.r + BUMPER_R);
+        d.y = BUMPER_Y + ny * (d.r + BUMPER_R);
+        const vn = d.vx * nx + d.vy * ny;
+        if (vn < 0) {
+          d.vx -= 1.55 * vn * nx; // restitution 0.55 per REVIEW bug 1
+          d.vy -= 1.55 * vn * ny;
+          d.av += (Math.random() - 0.5) * 6;
+          d.numVel += clamp(-vn * 0.004, -3, 3);
+          clampFieldSpeed(d);
+        }
+      } else if (hitPin) {
+        const p = hitPin;
+        const [nx, ny] = deterministicNormal(d.x - p.x, d.y - p.y, d);
+        d.x = p.x + nx * pinRR;
+        d.y = p.y + ny * pinRR;
+        const vn = d.vx * nx + d.vy * ny;
+        if (vn < 0) {
+          const j = -1.52 * vn;
+          d.vx += nx * j;
+          d.vy += ny * j;
+          const jitter = (Math.random() - 0.5) * 0.12;
+          const cs = Math.cos(jitter), sn = Math.sin(jitter), ovx = d.vx;
+          d.vx = ovx * cs - d.vy * sn;
+          d.vy = ovx * sn + d.vy * cs;
+          clampFieldSpeed(d);
+          const spinKick = (Math.random() - 0.5) * 5.2;
+          d.av = clamp(d.av + spinKick, -12, 12);
+          d.numVel = clamp(d.numVel + spinKick * 0.25, -4.5, 4.5);
+          p.hit = 0.07; // 70ms white hit flash
+          if (p.zone === 'crown') state.qa.crownHits++;
+          ripples.push({ x: p.x, y: p.y, t: 0 });
+          if (ripples.length > 28) ripples.shift();
+          emitParticles(p.x, p.y, '#FFF4C2', 2, 40, 120, 0.32);
+        }
+      }
+      const remDt = dt * (1 - bestT);
+      d.x += d.vx * remDt;
+      d.y += d.vy * remDt;
+    } else {
+      d.x = prevX + dxMove;
+      d.y = prevY + dyMove;
+    }
+
+    // Secondary overlap pass for multi-pin clusters + structural colliders.
+    collideDomeInterior(d);
+    // Inner launch channel divider keeps free playfield dice out of the vertical chute above y=665.
+    if (d.y > 190 && d.y < 665 && d.x - d.r < 75) {
+      d.x = 75 + d.r;
+      if (d.vx < 0) d.vx = Math.abs(d.vx) * 0.55;
+    }
+    collidePoly(d, BEZEL_COLL_POLY, 0.48);
+    if (!feverNow) {
+      collidePoly(d, ATTACKER_SEALED_POLY, 0.45);
+    } else {
+      for (let i = 0; i < ATTACKER_SIDE_WALLS.length; i++) {
+        collideSegment(d, ATTACKER_SIDE_WALLS[i][0], ATTACKER_SIDE_WALLS[i][1], 2, 0.45);
+      }
+    }
+    for (let i = 0; i < HESO_FUNNEL_RAILS.length; i++) {
+      collideSegment(d, HESO_FUNNEL_RAILS[i][0], HESO_FUNNEL_RAILS[i][1], 3, 0.35);
+    }
+    for (let i = 0; i < BOTTOM_DIVIDERS.length; i++) {
+      collideSegment(d, BOTTOM_DIVIDERS[i][0], BOTTOM_DIVIDERS[i][1], 3, 0.40);
+    }
+    // Resolve any residual pin overlap cleanly (deterministic normal if coincident).
+    for (let pi = 0; pi < pins.length; pi++) {
+      const p = pins[pi];
+      const dx = d.x - p.x, dy = d.y - p.y, ds = dx * dx + dy * dy;
+      if (ds < pinRR * pinRR) {
+        const [nx, ny] = deterministicNormal(dx, dy, d);
+        d.x = p.x + nx * pinRR;
+        d.y = p.y + ny * pinRR;
+        const vn = d.vx * nx + d.vy * ny;
+        if (vn < 0) {
+          d.vx -= 1.52 * vn * nx;
+          d.vy -= 1.52 * vn * ny;
+          clampFieldSpeed(d);
+        }
+      }
+    }
+
+    // Mesh rotation & independent spring-damped upright numeral angle capped at ±22° (0.384 rad).
+    d.angle += d.av * dt;
+    d.numVel += (-65 * d.numAngle - 13 * d.numVel) * dt;
+    d.numAngle = clamp(d.numAngle + d.numVel * dt, -0.384, 0.384);
+
+    // Record shoulder traffic QA counters.
+    if (d.y > 240 && d.y < 520) {
+      if (d.x < 220 && !d.visitedL) { d.visitedL = true; state.qa.leftShoulder++; }
+      else if (d.x > 400 && !d.visitedR) { d.visitedR = true; state.qa.rightShoulder++; }
+      else if (d.x >= 220 && d.x <= 400 && !d.visitedC) { d.visitedC = true; state.qa.centerZone++; }
+    }
+
+    // Downward swept crossing of shared pocket mouth segments (REVIEW bug 4).
+    if (d.vy > 0) {
+      const checkCross = (mouthY, x0, x1, pad) => {
+        if (prevY <= mouthY && d.y >= mouthY) {
+          const frac = (mouthY - prevY) / (d.y - prevY || 1);
+          const xCross = prevX + (d.x - prevX) * frac;
+          if (xCross >= x0 - pad && xCross <= x1 + pad) return clamp(xCross, x0 + 6, x1 - 6);
+        }
+        return null;
+      };
+
+      const hesoX = checkCross(MOUTHS.heso.y, MOUTHS.heso.x0, MOUTHS.heso.x1, MOUTHS.heso.funnelPad);
+      if (hesoX !== null) {
+        beginCatch(d, hesoX, MOUTHS.heso.y, 'heso', MOUTHS.heso.mul, MOUTHS.heso.gauge);
+        continue;
+      }
+
+      if (tulipNow) {
+        const tlX = checkCross(MOUTHS.tulipL.y, MOUTHS.tulipL.x0, MOUTHS.tulipL.x1, MOUTHS.tulipL.funnelPad);
+        if (tlX !== null) { beginCatch(d, tlX, MOUTHS.tulipL.y, 'tulip', MOUTHS.tulipL.mul, MOUTHS.tulipL.gauge); continue; }
+        const trX = checkCross(MOUTHS.tulipR.y, MOUTHS.tulipR.x0, MOUTHS.tulipR.x1, MOUTHS.tulipR.funnelPad);
+        if (trX !== null) { beginCatch(d, trX, MOUTHS.tulipR.y, 'tulip', MOUTHS.tulipR.mul, MOUTHS.tulipR.gauge); continue; }
+      }
+
+      if (feverNow) {
+        const attX = checkCross(MOUTHS.attacker.y, MOUTHS.attacker.x0, MOUTHS.attacker.x1, MOUTHS.attacker.funnelPad);
+        if (attX !== null) { beginCatch(d, attX, MOUTHS.attacker.y, 'attacker', MOUTHS.attacker.mul, MOUTHS.attacker.gauge); continue; }
+      }
+
+      if (prevY <= MOUTHS.bottom.y && d.y >= MOUTHS.bottom.y) {
+        const frac = (MOUTHS.bottom.y - prevY) / (d.y - prevY || 1);
+        const xc = prevX + (d.x - prevX) * frac;
+        const pocket = xc < MOUTHS.bottom.splitL ? 'left slot' : xc > MOUTHS.bottom.splitR ? 'right slot' : 'out';
+        const mul = pocket === 'left slot' ? 0.5 : pocket === 'right slot' ? 2.0 : 0.15;
+        beginCatch(d, clamp(xc, 50, 570), MOUTHS.bottom.y, pocket, mul, 0.01);
+        continue;
+      }
+    }
+
+    // Safety floor fallback if a die ever passes below bottom drain edge.
+    if (d.y > 772) {
+      const pocket = d.x < MOUTHS.bottom.splitL ? 'left slot' : d.x > MOUTHS.bottom.splitR ? 'right slot' : 'out';
+      const mul = pocket === 'left slot' ? 0.5 : pocket === 'right slot' ? 2.0 : 0.15;
+      beginCatch(d, clamp(d.x, 50, 570), MOUTHS.bottom.y, pocket, mul, 0.01);
+      continue;
+    }
+
+    sampleTrail(d, dt);
+  }
+
+  for (let i = dice.length - 1; i >= 0; i--) {
+    if (dice[i].dead) dice.splice(i, 1);
+  }
+}
+
+function updateMechanisms(dt) {
+  // Smooth 180ms Fever background / wing / attacker door blend (Art Corrections 5 & 6).
+  const fTarget = isFever() ? 1 : 0;
+  const step180 = dt / 0.18;
+  state.feverBlend = fTarget > state.feverBlend ? Math.min(1, state.feverBlend + step180) : Math.max(0, state.feverBlend - step180);
+  state.attackerOpen = fTarget > state.attackerOpen ? Math.min(1, state.attackerOpen + step180) : Math.max(0, state.attackerOpen - step180);
+
+  // Tulip hinge animation: 40° over 180ms with 10% overshoot settling by 260ms (Art Correction 5).
+  const wantOpen = isTulip();
+  if (wantOpen && (state.tulipAnimState === 'closed' || state.tulipAnimState === 'closing')) {
+    state.tulipAnimState = 'opening';
+    state.tulipAnimT = 0;
+    state.tulipAnimFrom = state.tulipOpen;
+  } else if (!wantOpen && (state.tulipAnimState === 'open' || state.tulipAnimState === 'opening')) {
+    state.tulipAnimState = 'closing';
+    state.tulipAnimT = 0;
+    state.tulipAnimFrom = state.tulipOpen;
+  }
+  if (state.tulipAnimState === 'opening') {
+    state.tulipAnimT += dt;
+    if (state.tulipAnimT < 0.18) {
+      const u = state.tulipAnimT / 0.18;
+      state.tulipOpen = lerp(state.tulipAnimFrom, 1.10, 1 - (1 - u) * (1 - u));
+    } else if (state.tulipAnimT < 0.26) {
+      const u = (state.tulipAnimT - 0.18) / 0.08;
+      state.tulipOpen = lerp(1.10, 1.00, 0.5 - 0.5 * Math.cos(Math.PI * u));
+    } else {
+      state.tulipOpen = 1.0;
+      state.tulipAnimState = 'open';
+    }
+  } else if (state.tulipAnimState === 'closing') {
+    state.tulipAnimT += dt;
+    const u = clamp(state.tulipAnimT / 0.18, 0, 1);
+    state.tulipOpen = lerp(state.tulipAnimFrom, 0, u * u * (3 - 2 * u));
+    if (u >= 1) state.tulipAnimState = 'closed';
+  }
+
+  if (state.bigwinPunch > 0) state.bigwinPunch = Math.max(0, state.bigwinPunch - dt);
+}
+
+function updateReels(dt) {
+  const syms = REEL_TABLE.symbols;
+  const pitch = REEL_TABLE.cellPitch;
+  const loopLen = syms.length * pitch;
+
+  for (let i = 0; i < 3; i++) {
+    if (reels.overshootT[i] > 0) reels.overshootT[i] = Math.max(0, reels.overshootT[i] - dt);
+  }
+  if (!reels.spinning) return;
+
+  const elapsed = state.simTime - reels.startSim;
+  for (let i = 0; i < 3; i++) {
+    if (reels.locked[i]) continue;
+    const lockAt = reels.lockTimes[i];
+    const timeLeft = lockAt - elapsed;
+    const targetIdx = syms.indexOf(reels.targets[i]);
+    const targetPos = targetIdx * pitch;
+
+    if (timeLeft <= 0) {
+      reels.locked[i] = true;
+      reels.values[i] = reels.targets[i];
+      reels.stripPos[i] = targetPos;
+      reels.overshootT[i] = REEL_TABLE.overshootDuration; // 140ms overshoot bounce
+      state.shakeTimer = Math.max(state.shakeTimer, 0.07);
+      // Lock-driven Reach: trigger ONLY once reels 0 and 1 have BOTH actually locked with matching values!
+      if (i === 1 && reels.locked[0] && reels.values[0] === reels.values[1]) {
+        reels.reachActive = true;
+        reels.reachStartSim = state.simTime;
+        reels.lockTimes[2] = REEL_TABLE.lockTimes[2] + REEL_TABLE.reachExtend; // 1.5 + 1.4 = 2.9s
+      }
+    } else if (timeLeft < 0.26) {
+      // Smooth deceleration into target symbol center over final 260ms.
+      const frac = timeLeft / 0.26;
+      const curSp = REEL_TABLE.stripSpeed * (0.18 + 0.82 * frac * frac);
+      reels.stripPos[i] = (reels.stripPos[i] + curSp * dt) % loopLen;
+      // Gently snap phase toward target in last 70ms so lock alignment is seamless.
+      if (timeLeft < 0.07) {
+        let diff = targetPos - reels.stripPos[i];
+        if (diff > loopLen / 2) diff -= loopLen;
+        if (diff < -loopLen / 2) diff += loopLen;
+        reels.stripPos[i] = (reels.stripPos[i] + diff * clamp(dt / timeLeft, 0, 1) + loopLen) % loopLen;
+      }
+    } else {
+      reels.stripPos[i] = (reels.stripPos[i] + REEL_TABLE.stripSpeed * dt) % loopLen;
+    }
+  }
+
+  if (reels.locked[0] && reels.locked[1] && reels.locked[2]) {
+    finishReels();
+  }
+}
+
+function updateSim(dt) {
+  state.simTime += dt;
+
+  // 1. State transitions ALWAYS run BEFORE payouts/physics (REVIEW bug 6).
+  if (state.mode === 'fever' && state.simTime >= state.feverUntil) {
+    state.mode = 'normal';
+    state.feverUntil = 0;
+    state.charge = clamp(state.nextCharge, 0, 1);
+    state.nextCharge = 0;
+    // Evaluate earned next-charge ONCE at expiry.
+    if (state.charge >= 1) enterFever();
+  } else if (state.mode === 'normal' && state.charge >= 1) {
+    enterFever();
+  }
+
+  // 2. Strict AUTO-DROP contract (REVIEW bug 7): ONLY when AUTO is ON and rate > 0.
+  const effRate = (state.auto && autoRate() > 0) ? autoRate() * (isFever() ? 4 : 1) : 0;
+  if (effRate > 0) {
+    state.autoAcc += dt * effRate;
+    while (state.autoAcc >= 1) {
+      launch(true);
+      state.autoAcc -= 1;
+    }
+  } else {
+    state.autoAcc = 0;
+  }
+
+  // 3. Mechanisms, reels, pin flashes, ripples, particles, popups.
+  updateMechanisms(dt);
+  updateReels(dt);
+
+  for (let i = 0; i < pins.length; i++) {
+    if (pins[i].hit > 0) pins[i].hit = Math.max(0, pins[i].hit - dt);
+  }
+  for (let i = 0; i < ripples.length; i++) ripples[i].t += dt;
+  while (ripples.length && ripples[0].t > 0.22) ripples.shift();
+
+  for (let i = 0; i < particles.length; i++) {
+    const p = particles[i];
+    if (!p.alive) continue;
+    p.life -= dt;
+    if (p.life <= 0) { p.alive = false; continue; }
+    p.vy += p.grav * dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+  }
+  for (let i = 0; i < popups.length; i++) {
+    const p = popups[i];
+    if (!p.alive) continue;
+    p.life -= dt;
+    if (p.life <= 0) p.alive = false;
+  }
+}
+
+// =========================================================================
+// RENDERING (Art Corrections 1–8)
+// Strict order: board bg -> Fever rays -> static hardware/pins -> animated
+// mechanisms -> dice/trails -> local hit effects -> payout labels -> banners
+// =========================================================================
+
+function neonPath(c, color, draw) {
+  // Art Correction 3: 10px @ .15, 5px @ .35, 2px @ .9 + crisp white-tinted core.
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  for (const [w, a, stroke] of [[10, 0.15, color], [5, 0.35, color], [2, 0.90, color], [1, 0.72, '#FFFFFF']]) {
+    c.strokeStyle = stroke;
+    c.globalAlpha = a;
+    c.lineWidth = w;
+    c.beginPath();
+    draw(c);
+    c.stroke();
+  }
+  c.restore();
+}
+
+function drawStaticPin(c, x, y) {
+  // Art Correction 3: subdued antique brass (#5C3B0B rim, #B98B37 body, ONE 1.25px #FFF4C2 glint at (-1.5,-1.5)).
+  c.fillStyle = '#5C3B0B';
+  c.beginPath();
+  c.arc(x, y, PIN_R, 0, TAU);
+  c.fill();
+  c.fillStyle = '#B98B37';
+  c.beginPath();
+  c.arc(x, y, 4.5, 0, TAU);
+  c.fill();
+  c.fillStyle = '#FFF4C2';
+  c.beginPath();
+  c.arc(x - 1.5, y - 1.5, 1.25, 0, TAU);
+  c.fill();
+}
+
+function drawHitPinOverlay(c, p) {
+  const alpha = clamp(p.hit / 0.07, 0, 1);
+  c.save();
+  c.globalAlpha = alpha;
+  c.fillStyle = '#FFFFFF';
+  c.beginPath();
+  c.arc(p.x, p.y, PIN_R + 1, 0, TAU);
+  c.fill();
+  c.restore();
+}
+
+function tracePoly(c, pts, close = true) {
+  c.beginPath();
+  for (let i = 0; i < pts.length; i++) {
+    if (i === 0) c.moveTo(pts[i][0], pts[i][1]);
+    else c.lineTo(pts[i][0], pts[i][1]);
+  }
+  if (close) c.closePath();
+}
+
+function preRenderStatic() {
+  const sw = Math.max(1, Math.round(BOARD_W * scale * dpr));
+  const sh = Math.max(1, Math.round(BOARD_H * scale * dpr));
+  staticLayer.width = sw;
+  staticLayer.height = sh;
+
+  const c = staticCtx;
+  c.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+  c.clearRect(0, 0, BOARD_W, BOARD_H);
+
+  // Subtle concentric parlor guide lines inside cabinet.
+  c.save();
+  traceDomePath(c);
+  c.clip();
+  c.strokeStyle = 'rgba(139,156,192,0.05)';
+  c.lineWidth = 1;
+  for (const r of [150, 230, 310, 390]) {
+    c.beginPath();
+    c.arc(310, 340, r, 0, TAU);
+    c.stroke();
+  }
+  c.restore();
+
+  // Domed brass cabinet frame (Art Correction 1): 14px #5C3B0B, 5px #A8782F, 1.5px #E5B44B.
+  traceDomePath(c);
+  c.strokeStyle = '#5C3B0B'; c.lineWidth = 14; c.stroke();
+  c.strokeStyle = '#A8782F'; c.lineWidth = 5;  c.stroke();
+  c.strokeStyle = '#E5B44B'; c.lineWidth = 1.5; c.stroke();
+
+  // Shared 40px launch guide rails inside the dome (Art Correction 1 & 3).
+  c.save();
+  traceDomePath(c);
+  c.clip();
+  for (const rail of [guideOuterRail, guideInnerRail]) {
+    neonPath(c, '#22E5FF', p => {
+      for (let i = 0; i < rail.length; i++) {
+        if (i === 0) p.moveTo(rail[i][0], rail[i][1]);
+        else p.lineTo(rail[i][0], rail[i][1]);
+      }
+    });
+  }
+  c.restore();
+
+  // Physical top-right return bumper at (540, 105), radius 22.
+  c.fillStyle = '#3B2506';
+  c.beginPath(); c.arc(BUMPER_X, BUMPER_Y, BUMPER_R, 0, TAU); c.fill();
+  c.strokeStyle = '#E5B44B'; c.lineWidth = 2.5; c.stroke();
+  const bg = c.createRadialGradient(BUMPER_X - 6, BUMPER_Y - 6, 2, BUMPER_X, BUMPER_Y, BUMPER_R - 4);
+  bg.addColorStop(0, '#E5B44B');
+  bg.addColorStop(0.55, '#9C6D24');
+  bg.addColorStop(1, '#4C3008');
+  c.fillStyle = bg;
+  c.beginPath(); c.arc(BUMPER_X, BUMPER_Y, BUMPER_R - 4, 0, TAU); c.fill();
+  c.fillStyle = '#FFF4C2';
+  c.beginPath(); c.arc(BUMPER_X - 7, BUMPER_Y - 7, 3, 0, TAU); c.fill();
+
+  // Brass heso stage funnel rails (shared collision + visual rails supporting the centerHeso pins).
+  for (const seg of HESO_FUNNEL_RAILS) {
+    c.strokeStyle = '#5C3B0B'; c.lineWidth = 6; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(seg[0][0], seg[0][1]); c.lineTo(seg[1][0], seg[1][1]); c.stroke();
+    c.strokeStyle = '#C9973B'; c.lineWidth = 2.5; c.stroke();
+  }
+
+  // Recessed tulip pocket housings centered on shared mouth definitions.
+  for (const t of [MOUTHS.tulipL, MOUTHS.tulipR]) {
+    c.fillStyle = '#120b1b';
+    c.strokeStyle = '#6A4C1A';
+    c.lineWidth = 2.5;
+    c.beginPath();
+    c.roundRect(t.cx - 34, t.y + 4, 68, 36, 9);
+    c.fill();
+    c.stroke();
+  }
+
+  // Heso cup base housing using shared mouth (x=279..341, y=430..477) with dark cyan interior (Art Correction 5).
+  c.save();
+  c.beginPath();
+  c.moveTo(MOUTHS.heso.x0, MOUTHS.heso.y);
+  c.lineTo(MOUTHS.heso.x0, 446);
+  c.arc(310, 446, 31, Math.PI, 0, true);
+  c.lineTo(MOUTHS.heso.x1, MOUTHS.heso.y);
+  c.closePath();
+  const hg = c.createLinearGradient(310, 430, 310, 477);
+  hg.addColorStop(0, '#093446');
+  hg.addColorStop(1, '#04141E');
+  c.fillStyle = hg;
+  c.fill();
+  c.strokeStyle = '#5C3B0B';
+  c.lineWidth = 5;
+  c.stroke();
+  c.restore();
+
+  // Side multiplier cups (Art Correction 5): x=45..150 and x=470..575 at y=735..775, cyan/gold trim, 14px labels.
+  const drawSideCup = (x0, x1, text) => {
+    const w = x1 - x0;
+    c.fillStyle = '#091326';
+    c.beginPath();
+    c.roundRect(x0, MOUTHS.bottom.sideTop, w, MOUTHS.bottom.sideBottom - MOUTHS.bottom.sideTop, 10);
+    c.fill();
+    c.strokeStyle = '#B98B37';
+    c.lineWidth = 2.5;
+    c.stroke();
+    c.strokeStyle = '#22E5FF';
+    c.lineWidth = 1.5;
+    c.beginPath();
+    c.moveTo(x0 + 8, MOUTHS.bottom.sideTop + 2);
+    c.lineTo(x1 - 8, MOUTHS.bottom.sideTop + 2);
+    c.stroke();
+    c.fillStyle = '#E5B44B';
+    c.font = '900 14px Consolas, monospace';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(text, (x0 + x1) / 2, (MOUTHS.bottom.sideTop + MOUTHS.bottom.sideBottom) / 2 + 1);
+  };
+  drawSideCup(MOUTHS.bottom.leftX0, MOUTHS.bottom.splitL, '×0.5');
+  drawSideCup(MOUTHS.bottom.splitR, MOUTHS.bottom.rightX1, '×2');
+
+  // Center recessed OUT drain + physical divider posts at x=150 & x=470.
+  c.fillStyle = '#050812';
+  c.strokeStyle = '#263455';
+  c.lineWidth = 2;
+  c.beginPath();
+  c.roundRect(240, 735, 140, 40, 12);
+  c.fill();
+  c.stroke();
+  c.fillStyle = '#8FA4C9';
+  c.font = '800 13px "Segoe UI", sans-serif';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText('OUT', 310, 756);
+
+  for (const divX of [MOUTHS.bottom.splitL, MOUTHS.bottom.splitR]) {
+    c.fillStyle = '#5C3B0B';
+    c.beginPath(); c.arc(divX, 735, 5.5, 0, TAU); c.fill();
+    c.fillStyle = '#E5B44B';
+    c.beginPath(); c.arc(divX, 735, 3.2, 0, TAU); c.fill();
+  }
+
+  // All 124 static brass pins.
+  for (let i = 0; i < pins.length; i++) drawStaticPin(c, pins[i].x, pins[i].y);
+}
+
+function drawFeverWings(c) {
+  if (state.feverBlend <= 0.01) return;
+  // Art Correction 6: 55x22 gold wings deploying from both bezel sides over 180ms.
+  const b = easeOutCubic(state.feverBlend);
+  const span = 55 * b;
+  const h = 22;
+  c.save();
+  for (const dir of [-1, 1]) {
+    const bx = dir < 0 ? 205 : 415;
+    const by = 338;
+    const g = c.createLinearGradient(bx, by - h, bx + dir * span, by + h);
+    g.addColorStop(0, '#FFF4C2');
+    g.addColorStop(0.45, '#FFD026');
+    g.addColorStop(1, '#A66308');
+    c.fillStyle = g;
+    c.strokeStyle = '#5C3B0B';
+    c.lineWidth = 2;
+    // Upper feather blade (55x22 envelope)
+    c.beginPath();
+    c.moveTo(bx, by - 14);
+    c.lineTo(bx + dir * span, by - 22);
+    c.lineTo(bx + dir * (span * 0.82), by - 5);
+    c.lineTo(bx + dir * (span * 0.94), by + 4);
+    c.lineTo(bx + dir * (span * 0.65), by + 11);
+    c.lineTo(bx, by + 10);
+    c.closePath();
+    c.fill();
+    c.stroke();
+    // Bright gold specular rib
+    c.strokeStyle = '#FFF7D6';
+    c.lineWidth = 1.25;
+    c.beginPath();
+    c.moveTo(bx + dir * 4, by - 8);
+    c.lineTo(bx + dir * (span * 0.78), by - 14);
+    c.stroke();
+  }
+  c.restore();
+}
+
+function drawReelBayAndOrbs(c) {
+  // Reach vignette + crimson/amber beams BEHIND reel bay (Art Correction 7): keeps reel bay 100% undimmed!
+  if (reels.reachActive) {
+    const pulse = 0.5 + 0.5 * Math.sin(state.simTime * 14);
+    c.save();
+    traceDomePath(c);
+    c.clip();
+    // 65% outer vignette with evenodd cutout around the reel bay.
+    c.fillStyle = 'rgba(4, 6, 16, 0.65)';
+    c.beginPath();
+    c.rect(0, 0, BOARD_W, BOARD_H);
+    c.moveTo(215, 265); c.lineTo(405, 265); c.lineTo(425, 285); c.lineTo(425, 392);
+    c.lineTo(405, 412); c.lineTo(215, 412); c.lineTo(195, 392); c.lineTo(195, 285);
+    c.closePath();
+    c.fill('evenodd');
+
+    // Inward sweeping crimson/amber beams.
+    const beamShift = ((state.simTime - reels.reachStartSim) * 90) % 40;
+    c.globalCompositeOperation = 'lighter';
+    for (const [x0, y0, col] of [
+      [40, 120, 'rgba(255,42,75,0.22)'], [580, 120, 'rgba(255,42,75,0.22)'],
+      [40, 560, 'rgba(255,176,32,0.18)'], [580, 560, 'rgba(255,176,32,0.18)']
+    ]) {
+      c.fillStyle = col;
+      c.beginPath();
+      c.moveTo(x0, y0);
+      c.lineTo(310, 326 - beamShift * 0.2);
+      c.lineTo(310, 356 + beamShift * 0.2);
+      c.closePath();
+      c.fill();
+    }
+    c.restore();
+
+    // Bold CHANCE display at y=250, 24px, clear of locked symbols.
+    c.save();
+    c.font = '900 24px Impact, Bahnschrift, sans-serif';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.lineWidth = 5;
+    c.strokeStyle = '#2A050C';
+    c.strokeText('CHANCE!!', 310, 250);
+    c.fillStyle = pulse > 0.5 ? '#FFD026' : '#FF2A4B';
+    c.fillText('CHANCE!!', 310, 250);
+    c.restore();
+  }
+
+  // Fever wings attached behind/beside bezel.
+  drawFeverWings(c);
+
+  // Octagonal chamfered 210x125 reel bezel (16px chamfer + 8px dark-brass extrusion below/right, Art Correction 5).
+  c.save();
+  // 8px dark-brass extrusion offset (+8, +8).
+  c.save();
+  c.translate(8, 8);
+  tracePoly(c, BEZEL_DRAW_POLY);
+  c.fillStyle = '#3A2306';
+  c.fill();
+  c.strokeStyle = '#1E1102';
+  c.lineWidth = 2;
+  c.stroke();
+  c.restore();
+
+  // Subtle symmetric peaked top deflector ridge (matches physical BEZEL_COLL_POLY roof cap!).
+  c.beginPath();
+  c.moveTo(221, 275);
+  c.lineTo(310, 258);
+  c.lineTo(399, 275);
+  c.closePath();
+  c.fillStyle = '#5C3B0B';
+  c.fill();
+  c.strokeStyle = '#B98B37';
+  c.lineWidth = 1.5;
+  c.stroke();
+
+  // Main chamfered bezel body.
+  tracePoly(c, BEZEL_DRAW_POLY);
+  const bg = c.createLinearGradient(205, 275, 205, 400);
+  bg.addColorStop(0, '#131C35');
+  bg.addColorStop(1, '#080D1D');
+  c.fillStyle = bg;
+  c.fill();
+  c.strokeStyle = isFever() ? '#FFD026' : reels.reachActive ? '#FF2A4B' : '#B98B37';
+  c.lineWidth = 3.5;
+  c.stroke();
+
+  // Inner brass highlight rim.
+  c.save();
+  c.strokeStyle = '#E5B44B';
+  c.lineWidth = 1;
+  c.globalAlpha = 0.6;
+  tracePoly(c, [[224,279],[396,279],[411,294],[411,381],[396,396],[224,396],[209,381],[209,294]]);
+  c.stroke();
+  c.restore();
+
+  // Clamping reticle brackets moving inward by 8px during Reach (Art Correction 7).
+  const clampIn = reels.reachActive ? 8 : 0;
+  for (const dir of [-1, 1]) {
+    const bx = dir < 0 ? 201 + clampIn : 419 - clampIn;
+    c.fillStyle = reels.reachActive ? '#FF2A4B' : '#4E3611';
+    c.strokeStyle = reels.reachActive ? '#FFD026' : '#B98B37';
+    c.lineWidth = 2;
+    c.beginPath();
+    c.roundRect(dir < 0 ? bx - 10 : bx, 316, 10, 44, 3);
+    c.fill();
+    c.stroke();
+  }
+
+  // Three 48x60 clipped mechanical vertical reel strips (Art Correction 7).
+  const winXs = [224, 286, 348], winY = 296, winW = 48, winH = 60;
+  const syms = REEL_TABLE.symbols;
+  const pitch = REEL_TABLE.cellPitch;
+  const loopLen = syms.length * pitch;
+
+  for (let i = 0; i < 3; i++) {
+    const wx = winXs[i];
+    const spinningThis = reels.spinning && !reels.locked[i];
+    const isReachThird = reels.reachActive && i === 2 && spinningThis;
+
+    c.save();
+    c.beginPath();
+    c.rect(wx, winY, winW, winH);
+    c.clip();
+
+    // Recessed ivory/slate drum backing.
+    const dg = c.createLinearGradient(wx, winY, wx, winY + winH);
+    dg.addColorStop(0, '#0D1324');
+    dg.addColorStop(0.22, '#1C2644');
+    dg.addColorStop(0.5, '#253257');
+    dg.addColorStop(0.78, '#1C2644');
+    dg.addColorStop(1, '#0D1324');
+    c.fillStyle = dg;
+    c.fillRect(wx, winY, winW, winH);
+
+    // 140ms overshoot vertical bounce on lock.
+    let overshootY = 0;
+    if (reels.overshootT[i] > 0) {
+      const p = 1 - reels.overshootT[i] / REEL_TABLE.overshootDuration;
+      overshootY = p < 0.36 ? lerp(0, 11, p / 0.36) : lerp(11, 0, easeOutCubic((p - 0.36) / 0.64));
+    }
+
+    const pos = reels.stripPos[i];
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.font = '900 26px Consolas, monospace';
+
+    for (let k = -1; k <= syms.length; k++) {
+      const symIdx = ((k % syms.length) + syms.length) % syms.length;
+      const val = syms[symIdx];
+      let relY = (k * pitch - pos) % loopLen;
+      if (relY > loopLen / 2) relY -= loopLen;
+      if (relY < -loopLen / 2) relY += loopLen;
+      const drawY = winY + winH / 2 + relY + overshootY;
+      if (drawY < winY - 26 || drawY > winY + winH + 26) continue;
+
+      const symColor = val === 20 ? '#FFD026' : val === 7 ? '#FF5E7E' : val === 12 ? '#22E5FF' : '#EEF6FF';
+      if (spinningThis) {
+        // Vertical motion blur smear on spinning strip (stronger on Reach 3rd reel).
+        c.save();
+        c.globalAlpha = isReachThird ? 0.42 : 0.28;
+        c.fillStyle = symColor;
+        c.fillText(val, wx + winW / 2, drawY - 12);
+        c.fillText(val, wx + winW / 2, drawY + 12);
+        c.restore();
+      }
+      c.fillStyle = symColor;
+      c.strokeStyle = '#080C18';
+      c.lineWidth = 3;
+      c.strokeText(val, wx + winW / 2, drawY);
+      c.fillText(val, wx + winW / 2, drawY);
+    }
+
+    // Subtle top/bottom curved drum shadows.
+    const sh = c.createLinearGradient(wx, winY, wx, winY + winH);
+    sh.addColorStop(0, 'rgba(4,7,16,0.72)');
+    sh.addColorStop(0.22, 'rgba(4,7,16,0)');
+    sh.addColorStop(0.78, 'rgba(4,7,16,0)');
+    sh.addColorStop(1, 'rgba(4,7,16,0.72)');
+    c.fillStyle = sh;
+    c.fillRect(wx, winY, winW, winH);
+    c.restore();
+
+    // Window brass frame (hot crimson glow on 3rd reel during Reach).
+    c.strokeStyle = isReachThird ? '#FF2A4B' : reels.locked[i] && reels.reachActive ? '#FFD026' : '#D19B38';
+    c.lineWidth = isReachThird ? 2.5 : 1.75;
+    c.strokeRect(wx, winY, winW, winH);
+  }
+
+  // Four 6px-radius horyū spin-queue orbs at exact x=280/300/320/340, y=389 (REVIEW bug 5 + art correction 5).
+  const orbXs = [280, 300, 320, 340];
+  for (let i = 0; i < 4; i++) {
+    const oxp = orbXs[i], oyp = 389;
+    const item = reels.queue[i];
+    c.beginPath();
+    c.arc(oxp, oyp, 6, 0, TAU);
+    if (item) {
+      const col = item.tier === 'rainbow' ? `hsl(${(state.realTime * 220 + i * 60) % 360},95%,62%)`
+                : reels.reachActive ? '#FF2A4B'
+                : isFever() ? '#FFD026'
+                : item.tier === 'hot' ? '#FF2E93' : '#22E5FF';
+      c.fillStyle = col;
+      c.fill();
+      c.strokeStyle = '#FFFFFF';
+      c.lineWidth = 1.25;
+      c.stroke();
+      c.fillStyle = '#FFFFFF';
+      c.beginPath();
+      c.arc(oxp - 2, oyp - 2, 1.8, 0, TAU);
+      c.fill();
+    } else {
+      c.fillStyle = '#111A30';
+      c.fill();
+      c.strokeStyle = '#5C3B0B';
+      c.lineWidth = 1.5;
+      c.stroke();
+    }
+  }
+
+  // Tiny status label between reel windows and orbs.
+  c.fillStyle = reels.reachActive ? '#FFD026' : '#8B9CC0';
+  c.font = '800 10px "Segoe UI", sans-serif';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText(
+    reels.spinning ? (reels.reachActive ? 'REACH!!' : `SPINNING · Q${reels.queue.length}/4`) : 'HESO REELS',
+    310, 371
+  );
+  c.restore();
+}
+
+function drawMechanics(c) {
+  // 1. Active Heso mouth neon rim (cyan #22E5FF, shared MOUTHS.heso geometry).
+  neonPath(c, '#22E5FF', p => {
+    p.moveTo(MOUTHS.heso.x0, MOUTHS.heso.y);
+    p.lineTo(MOUTHS.heso.x0, 446);
+    p.arc(310, 446, 31, Math.PI, 0, true);
+    p.lineTo(MOUTHS.heso.x1, MOUTHS.heso.y);
+  });
+  c.fillStyle = '#D4FAFF';
+  c.font = '900 11px "Segoe UI", sans-serif';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText('HESO', 310, 456);
+
+  // 2. Winged tulips with 5px brass hinge discs & 40° smooth spring animation (Art Correction 5).
+  const openAmt = state.tulipOpen; // 0..1.10..1.0
+  const bloomActive = openAmt > 0.08;
+  for (const t of [MOUTHS.tulipL, MOUTHS.tulipR]) {
+    const cx = t.cx;
+    const hingeY = t.y + 24;
+    if (bloomActive) {
+      // Layered magenta neon along the active tulip mouth segment (x0..x1 at y=570).
+      neonPath(c, '#FF2E93', p => {
+        p.moveTo(t.x0, t.y);
+        p.lineTo(t.x1, t.y);
+      });
+    }
+    for (const side of [-1, 1]) {
+      const hx = cx + side * 19;
+      // Closed: angled slightly inward (-8°). Open (+40° outward = +0.698 rad * openAmt).
+      const petalAngle = side * (-0.14 + 0.698 * openAmt);
+      c.save();
+      c.translate(hx, hingeY);
+      c.rotate(petalAngle);
+      c.fillStyle = bloomActive ? '#8C1D56' : '#35172B';
+      c.strokeStyle = bloomActive ? '#FF2E93' : '#8A446B';
+      c.lineWidth = 2.5;
+      c.beginPath();
+      c.moveTo(0, 6);
+      c.lineTo(side * 4, -30);
+      c.lineTo(side * 24, -36);
+      c.lineTo(side * 20, -2);
+      c.closePath();
+      c.fill();
+      c.stroke();
+      c.restore();
+
+      // Visible 5px-radius brass hinge disc.
+      c.fillStyle = '#5C3B0B';
+      c.beginPath(); c.arc(hx, hingeY, 5, 0, TAU); c.fill();
+      c.fillStyle = '#E5B44B';
+      c.beginPath(); c.arc(hx, hingeY, 3, 0, TAU); c.fill();
+    }
+    c.fillStyle = bloomActive ? '#FFD0EB' : '#8A6F85';
+    c.font = '800 10px "Segoe UI", sans-serif';
+    c.textAlign = 'center';
+    c.fillText(bloomActive ? '×3 OPEN' : 'SEALED', cx, t.y + 32);
+  }
+
+  // 3. Lower Attacker Vault (x=220..400, y=665..720): sealed 8px dark/gold chevrons sliding UP 45px over 180ms (Art Correction 5 & 6).
+  const ax = MOUTHS.attacker.x0, ay = MOUTHS.attacker.y;
+  const aw = MOUTHS.attacker.x1 - MOUTHS.attacker.x0, ah = MOUTHS.attacker.bottom - ay; // 180 x 55
+  const slideUp = 45 * easeOutCubic(state.attackerOpen);
+
+  // Subtle peaked top deflector ridge when sealed (matches physical ATTACKER_SEALED_POLY roof).
+  if (state.attackerOpen < 0.5) {
+    c.save();
+    c.globalAlpha = 1 - state.attackerOpen * 2;
+    c.beginPath();
+    c.moveTo(ax, ay);
+    c.lineTo(310, 650);
+    c.lineTo(ax + aw, ay);
+    c.closePath();
+    c.fillStyle = '#3B2506';
+    c.fill();
+    c.strokeStyle = '#9C7228';
+    c.lineWidth = 1.5;
+    c.stroke();
+    c.restore();
+  }
+
+  // Exposed molten-gold cavity inside bounds (220..400, 665..720).
+  c.save();
+  c.beginPath();
+  c.roundRect(ax, ay, aw, ah, 7);
+  c.clip();
+
+  const cavG = c.createLinearGradient(310, ay, 310, ay + ah);
+  cavG.addColorStop(0, '#FFF8C4');
+  cavG.addColorStop(0.45, '#FFD026');
+  cavG.addColorStop(1, '#B35300');
+  c.fillStyle = cavG;
+  c.fillRect(ax, ay, aw, ah);
+
+  // Glowing downward intake arrow + ATTACKER ×10 label inside open cavity.
+  if (state.attackerOpen > 0.05) {
+    const bob = Math.sin(state.realTime * 10) * 2.5;
+    c.fillStyle = '#5C1F00';
+    c.beginPath();
+    c.moveTo(310, ay + 47 + bob);
+    c.lineTo(294, ay + 33 + bob);
+    c.lineTo(304, ay + 33 + bob);
+    c.lineTo(304, ay + 23 + bob);
+    c.lineTo(316, ay + 23 + bob);
+    c.lineTo(316, ay + 33 + bob);
+    c.lineTo(326, ay + 33 + bob);
+    c.closePath();
+    c.fill();
+    c.fillStyle = '#3D1400';
+    c.font = '900 13px Bahnschrift, Impact, sans-serif';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText('ATTACKER ×10', 310, ay + 18);
+  }
+
+  // Sliding armored vault door with alternating 8px dark/gold hazard chevrons.
+  const doorY = ay - slideUp;
+  c.fillStyle = '#18121B';
+  c.fillRect(ax, doorY, aw, ah);
+  c.fillStyle = '#B98B37';
+  for (let sx = ax - ah; sx < ax + aw + ah; sx += 16) {
+    c.beginPath();
+    c.moveTo(sx, doorY + ah);
+    c.lineTo(sx + 8, doorY + ah);
+    c.lineTo(sx + 8 + ah * 0.55, doorY);
+    c.lineTo(sx + ah * 0.55, doorY);
+    c.closePath();
+    c.fill();
+  }
+  c.fillStyle = 'rgba(12, 10, 18, 0.78)';
+  c.fillRect(ax + 24, doorY + 15, aw - 48, 24);
+  c.strokeStyle = '#9C7228';
+  c.lineWidth = 1.5;
+  c.strokeRect(ax + 24, doorY + 15, aw - 48, 24);
+  c.fillStyle = '#E5B44B';
+  c.font = '900 12px Bahnschrift, "Segoe UI", sans-serif';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText('ATTACKER — SEALED', 310, doorY + 27);
+  c.restore();
+
+  // Attacker brass/neon outer frame (layered gold neon when open).
+  if (state.attackerOpen > 0.2) {
+    neonPath(c, '#FFD026', p => { p.roundRect(ax, ay, aw, ah, 7); });
+  } else {
+    c.strokeStyle = '#7A561B';
+    c.lineWidth = 3;
+    c.beginPath();
+    c.roundRect(ax, ay, aw, ah, 7);
+    c.stroke();
+  }
+
+  // 4. 40 LED bulbs attached to the EXACT domed frame path chasing at 62.5ms (16Hz) during Fever (Art Correction 6).
+  if (state.feverBlend > 0.05) {
+    const chaseStep = Math.floor(state.realTime / 0.0625); // 1 step per 62.5ms
+    c.save();
+    c.globalAlpha = state.feverBlend;
+    for (let i = 0; i < frameLedPts.length; i++) {
+      const [lx, ly] = frameLedPts[i];
+      const phase = ((i - chaseStep) % 4 + 4) % 4;
+      const col = phase === 0 ? '#FFF7D6' : phase === 1 ? '#FFD026' : phase === 2 ? '#FF2A4B' : '#7A3510';
+      c.fillStyle = col;
+      c.beginPath();
+      c.arc(lx, ly, phase === 0 ? 4.4 : 3.5, 0, TAU);
+      c.fill();
+    }
+    c.restore();
+  }
+}
+
+// Coherent 9-vertex D20 mesh + 7-pos tapered velocity ribbon + Nat 20 starburst / Nat 1 glitch (Art Corrections 4 & 8).
+// Explicit vertex references [type('O'|'I'), idx] for all 9 peripheral facets (zero edges crossing center face I[0],I[1],I[2]!).
+const D20_FACETS = [
+  [['O',5],['O',0],['I',0]],
+  [['O',0],['I',1],['I',0]],
+  [['O',0],['O',1],['I',1]],
+  [['O',1],['O',2],['I',1]],
+  [['O',2],['I',2],['I',1]],
+  [['O',2],['O',3],['I',2]],
+  [['O',3],['O',4],['I',2]],
+  [['O',4],['I',0],['I',2]],
+  [['O',4],['O',5],['I',0]]
+];
+const PAL_OPAQUE = ['#FFF1D6', '#F5E6C8', '#DDC59D', '#B88C58'];
+const PAL_FEVER  = ['#FFF5B8', '#FFD95A', '#E5A926', '#A66B10'];
+const PAL_NAT1   = ['#6B182C', '#4A1021', '#310B19', '#1D0711'];
+const STAR_COLS  = ['#FF2E93', '#FFD026', '#22E5FF'];
+
+function drawDieRibbon(c, d) {
+  if (d.catching || d.trailCount < 2) return;
+  const n = d.trailCount;
+  const startIdx = (d.trailHead - n + TRAIL_LEN) % TRAIL_LEN;
+  const baseColor = d.crit ? '#FFD026' : d.face === 1 ? '#FF2A4B' : d.feverDie ? '#FFD026' : '#22E5FF';
+
+  c.save();
+  for (let i = 0; i < n; i++) {
+    const p0 = d.trail[(startIdx + i) % TRAIL_LEN];
+    const p1 = (i === n - 1) ? d : d.trail[(startIdx + i + 1) % TRAIL_LEN];
+    const dx = p1.x - p0.x, dy = p1.y - p0.y;
+    const len = Math.hypot(dx, dy);
+    if (len < 0.4) continue;
+    const nx = -dy / len, ny = dx / len;
+    const f0 = i / n;
+    const f1 = (i + 1) / n;
+    const hw0 = 3.5 * f0; // width 0 -> 7
+    const hw1 = 3.5 * f1;
+    c.globalAlpha = 0.45 * ((f0 + f1) * 0.5); // alpha 0 -> 0.45
+    c.fillStyle = d.crit ? STAR_COLS[i % 3] : baseColor;
+    c.beginPath();
+    c.moveTo(p0.x + nx * hw0, p0.y + ny * hw0);
+    c.lineTo(p1.x + nx * hw1, p1.y + ny * hw1);
+    c.lineTo(p1.x - nx * hw1, p1.y - ny * hw1);
+    c.lineTo(p0.x - nx * hw0, p0.y - ny * hw0);
+    c.closePath();
+    c.fill();
+  }
+  c.restore();
+}
+
+function drawD20(c, d) {
+  drawDieRibbon(c, d);
+
+  c.save();
+  let gx = 0;
+  if (d.glitchUntil > state.simTime) {
+    // Art Correction 8: ±3px horizontal glitch limited to 140ms.
+    gx = (Math.sin(state.realTime * 190 + d.id * 7) >= 0 ? 1 : -1) * (1.8 + Math.random() * 1.2);
+  }
+  c.translate(d.x + gx, d.y);
+  if (d.catching) c.scale(d.catchScale, d.catchScale);
+
+  const r = d.visR;
+
+  // Nat 20 starburst: 8 spikes (24 -> 42px) behind the die for 350ms, alternating #FF2E93/#FFD026/#22E5FF (Art Correction 8).
+  if (d.crit && d.starburstUntil > state.simTime) {
+    const u = 1 - (d.starburstUntil - state.simTime) / 0.35;
+    const tipR = lerp(24, 42, easeOutCubic(u));
+    const spin = state.realTime * 4.5;
+    c.save();
+    c.globalAlpha = 1 - u * 0.75;
+    for (let s = 0; s < 8; s++) {
+      const a = spin + (s / 8) * TAU;
+      c.fillStyle = STAR_COLS[s % 3];
+      c.beginPath();
+      c.moveTo(Math.cos(a) * tipR, Math.sin(a) * tipR);
+      c.lineTo(Math.cos(a + 0.16) * (r * 0.85), Math.sin(a + 0.16) * (r * 0.85));
+      c.lineTo(Math.cos(a - 0.16) * (r * 0.85), Math.sin(a - 0.16) * (r * 0.85));
+      c.closePath();
+      c.fill();
+    }
+    c.restore();
+  }
+
+  // Rotate all 9 vertices together by mesh angle d.angle (Art Correction 4).
+  const cs = Math.cos(d.angle), sn = Math.sin(d.angle);
+  for (let i = 0; i < 6; i++) {
+    const a = d.angle - Math.PI / 2 + i * (Math.PI / 3);
+    d20O[i][0] = Math.cos(a) * r;
+    d20O[i][1] = Math.sin(a) * r;
+  }
+  // Inner inverted equilateral triangle: (-0.52r, -0.30r), (0.52r, -0.30r), (0, 0.60r) rotated rigidly with mesh.
+  const inBase = [[-0.52 * r, -0.30 * r], [0.52 * r, -0.30 * r], [0, 0.60 * r]];
+  for (let i = 0; i < 3; i++) {
+    const ix = inBase[i][0], iy = inBase[i][1];
+    d20I[i][0] = ix * cs - iy * sn;
+    d20I[i][1] = ix * sn + iy * cs;
+  }
+
+  const getV = ([type, idx]) => (type === 'O' ? d20O[idx] : d20I[idx]);
+  const pal = d.face === 1 ? PAL_NAT1 : d.feverDie ? PAL_FEVER : PAL_OPAQUE;
+
+  // Shade the 9 peripheral facets flatly using normalized light (-0.6, -0.8), then batch all #1A1412 wireframe edges in 1 stroke!
+  for (let f = 0; f < D20_FACETS.length; f++) {
+    const v0 = getV(D20_FACETS[f][0]);
+    const v1 = getV(D20_FACETS[f][1]);
+    const v2 = getV(D20_FACETS[f][2]);
+    const cx = (v0[0] + v1[0] + v2[0]) / 3;
+    const cy = (v0[1] + v1[1] + v2[1]) / 3;
+    const cl = Math.hypot(cx, cy) || 1;
+    const ndl = (cx / cl) * -0.6 + (cy / cl) * -0.8;
+
+    if (d.crit) {
+      const hue = (f * 40 + state.realTime * 200) % 360;
+      c.fillStyle = `hsl(${hue}, 92%, ${Math.round(56 + ndl * 16)}%)`;
+    } else {
+      const idx = ndl > 0.35 ? 0 : ndl > -0.1 ? 1 : ndl > -0.55 ? 2 : 3;
+      c.fillStyle = pal[idx];
+    }
+
+    c.beginPath();
+    c.moveTo(v0[0], v0[1]);
+    c.lineTo(v1[0], v1[1]);
+    c.lineTo(v2[0], v2[1]);
+    c.closePath();
+    c.fill();
+  }
+
+  // Center inverted triangle face (completely unobstructed by internal spokes!).
+  c.beginPath();
+  c.moveTo(d20I[0][0], d20I[0][1]);
+  c.lineTo(d20I[1][0], d20I[1][1]);
+  c.lineTo(d20I[2][0], d20I[2][1]);
+  c.closePath();
+  c.fillStyle = d.crit ? '#FFF8DC' : d.face === 1 ? '#581426' : d.feverDie ? '#FFE885' : '#F5E6C8';
+  c.fill();
+
+  // Single batched wireframe stroke (#1A1412 at 1.25px) across outer hex, inner triangle, and 9 ring struts.
+  c.beginPath();
+  for (let i = 0; i < 6; i++) {
+    if (i === 0) c.moveTo(d20O[i][0], d20O[i][1]);
+    else c.lineTo(d20O[i][0], d20O[i][1]);
+  }
+  c.closePath();
+  c.moveTo(d20I[0][0], d20I[0][1]); c.lineTo(d20I[1][0], d20I[1][1]); c.lineTo(d20I[2][0], d20I[2][1]); c.lineTo(d20I[0][0], d20I[0][1]);
+  c.moveTo(d20O[0][0], d20O[0][1]); c.lineTo(d20I[0][0], d20I[0][1]);
+  c.moveTo(d20O[0][0], d20O[0][1]); c.lineTo(d20I[1][0], d20I[1][1]);
+  c.moveTo(d20O[1][0], d20O[1][1]); c.lineTo(d20I[1][0], d20I[1][1]);
+  c.moveTo(d20O[2][0], d20O[2][1]); c.lineTo(d20I[1][0], d20I[1][1]);
+  c.moveTo(d20O[2][0], d20O[2][1]); c.lineTo(d20I[2][0], d20I[2][1]);
+  c.moveTo(d20O[3][0], d20O[3][1]); c.lineTo(d20I[2][0], d20I[2][1]);
+  c.moveTo(d20O[4][0], d20O[4][1]); c.lineTo(d20I[2][0], d20I[2][1]);
+  c.moveTo(d20O[4][0], d20O[4][1]); c.lineTo(d20I[0][0], d20I[0][1]);
+  c.moveTo(d20O[5][0], d20O[5][1]); c.lineTo(d20I[0][0], d20I[0][1]);
+  c.lineJoin = 'round';
+  c.lineWidth = 1.25;
+  c.strokeStyle = '#1A1412';
+  c.stroke();
+
+  // Nat 20 2px white outer hexagonal rim (Art Correction 8).
+  if (d.crit) {
+    c.beginPath();
+    for (let i = 0; i < 6; i++) {
+      if (i === 0) c.moveTo(d20O[i][0], d20O[i][1]);
+      else c.lineTo(d20O[i][0], d20O[i][1]);
+    }
+    c.closePath();
+    c.strokeStyle = '#FFFFFF';
+    c.lineWidth = 2;
+    c.stroke();
+  }
+
+  // Nat 1 crimson fracture lines across facets.
+  if (d.face === 1) {
+    c.strokeStyle = '#FF2A4B';
+    c.lineWidth = 1.4;
+    c.beginPath();
+    c.moveTo(-10, -8); c.lineTo(-4, -2); c.lineTo(-9, 6);
+    c.moveTo(9, -7); c.lineTo(3, 1); c.lineTo(10, 7);
+    c.stroke();
+  }
+
+  // Center numeral ONLY: 13px bold Consolas, damped upright angle capped at ±22° independent of mesh rotation (0° at catch).
+  c.rotate(d.catching ? 0 : d.numAngle);
+  c.font = '700 13px Consolas, monospace';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillStyle = d.crit ? '#6E1400' : d.face === 1 ? '#FF6B84' : d.feverDie ? '#5E1A00' : '#8B0E24';
+  c.fillText(d.face, 0, 0.5);
+
+  c.restore();
+}
+
+function positionBoardOverlays() {
+  // Bug 2 + Art Correction 6: anchor #bigwin at exact board coordinates (310, 220), clear of reels/heso (y=275..477).
+  const punchAmt = state.bigwinPunch > 0
+    ? (() => {
+        const u = 1 - state.bigwinPunch / 0.20;
+        return u < 0.35 ? lerp(1.0, 1.18, u / 0.35) : lerp(1.18, 1.0, easeOutCubic((u - 0.35) / 0.65));
+      })()
+    : 1.0;
+  ui.bigwin.style.left = (ox + 310 * scale) + 'px';
+  ui.bigwin.style.top = (oy + 220 * scale) + 'px';
+  ui.bigwin.style.setProperty('--bs', scale.toFixed(4));
+  ui.bigwin.style.setProperty('--punch', punchAmt.toFixed(4));
+}
+
+function render() {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#080B16';
+  ctx.fillRect(0, 0, W, H);
+
+  const shakeMag = state.shakeTimer > 0 ? 6 * (state.shakeTimer / 0.20) : 0;
+  const shX = shakeMag ? (Math.random() - 0.5) * 2 * shakeMag : 0;
+  const shY = shakeMag ? (Math.random() - 0.5) * 2 * shakeMag : 0;
+
+  ctx.save();
+  ctx.translate(ox + shX, oy + shY);
+  ctx.scale(scale, scale);
+
+  // 1. BOARD BACKGROUND (interpolates smoothly over 180ms to #2A0810 during Fever, Art Correction 3 & 6).
+  const fb = state.feverBlend;
+  const cr = Math.round(lerp(0x14, 0x4A, fb)), cg = Math.round(lerp(0x1C, 0x0E, fb)), cb = Math.round(lerp(0x38, 0x1A, fb));
+  const rr = Math.round(lerp(0x0B, 0x2A, fb)), rg = Math.round(lerp(0x0F, 0x08, fb)), rb = Math.round(lerp(0x1E, 0x10, fb));
+  ctx.save();
+  traceDomePath(ctx);
+  ctx.clip();
+  const bgGrad = ctx.createRadialGradient(310, 350, 28, 310, 400, 470);
+  bgGrad.addColorStop(0, `rgb(${cr},${cg},${cb})`);
+  bgGrad.addColorStop(1, `rgb(${rr},${rg},${rb})`);
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, BOARD_W, BOARD_H);
+
+  // 2. FEVER RAYS BEHIND HARDWARE (Art Correction 6): 12 alternating gold/white rays at .14/.06, 1 turn per 12s.
+  if (fb > 0.01) {
+    ctx.save();
+    ctx.translate(310, 340);
+    ctx.rotate((state.realTime / 12) * TAU);
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 12; i++) {
+      ctx.rotate(TAU / 12);
+      ctx.fillStyle = i % 2 === 0
+        ? `rgba(255, 208, 38, ${(0.14 * fb).toFixed(4)})`
+        : `rgba(255, 255, 255, ${(0.06 * fb).toFixed(4)})`;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-34, -560);
+      ctx.lineTo(34, -560);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+
+  // 3. STATIC HARDWARE & PINS (transparent staticLayer blitted 1:1 in board space — fixes previous double-offset!).
+  ctx.drawImage(staticLayer, 0, 0, staticLayer.width, staticLayer.height, 0, 0, BOARD_W, BOARD_H);
+
+  // 4. ANIMATED MECHANISMS (heso neon, tulips, attacker shutter, LED chase, Fever wings, reels, Reach, horyū orbs).
+  drawMechanics(ctx);
+  drawReelBayAndOrbs(ctx);
+
+  // 5. DICE & TAPERED VELOCITY RIBBONS.
+  for (let i = 0; i < dice.length; i++) drawD20(ctx, dice[i]);
+
+  // 6. LOCAL HIT EFFECTS (70ms pin hit white overlays, 6->22 220ms concentric ripples, diamond sparks / Nat 1 motes).
+  for (let i = 0; i < pins.length; i++) {
+    if (pins[i].hit > 0) drawHitPinOverlay(ctx, pins[i]);
+  }
+  for (let i = 0; i < ripples.length; i++) {
+    const r = ripples[i];
+    const t = clamp(r.t / 0.22, 0, 1);
+    ctx.strokeStyle = `rgba(255,244,194,${(1 - t).toFixed(3)})`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(r.x, r.y, 6 + 16 * easeOutCubic(t), 0, TAU);
+    ctx.stroke();
+  }
+  for (let i = 0; i < particles.length; i++) {
+    const p = particles[i];
+    if (!p.alive) continue;
+    ctx.globalAlpha = clamp(p.life / p.max, 0, 1);
+    ctx.fillStyle = p.color;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    if (p.mote) {
+      ctx.beginPath();
+      ctx.arc(0, 0, p.size * 0.65, 0, TAU);
+      ctx.fill();
+    } else {
+      ctx.rotate(Math.PI / 4);
+      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+    }
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+
+  // 7. PAYOUT LABELS (42px drift over 650ms, .7 -> 1.15 -> 1 scale punch, Art Correction 8).
+  for (let i = 0; i < popups.length; i++) {
+    const p = popups[i];
+    if (!p.alive) continue;
+    const t = clamp(1 - p.life / p.max, 0, 1);
+    const sc = t < 0.16 ? lerp(0.7, 1.15, t / 0.16) : lerp(1.15, 1.0, Math.min(1, (t - 0.16) / 0.24));
+    const fade = t > 0.72 ? 1 - (t - 0.72) / 0.28 : 1;
+    ctx.save();
+    ctx.globalAlpha = clamp(fade, 0, 1);
+    ctx.translate(p.x, p.y - 42 * easeOutCubic(t));
+    ctx.scale(sc, sc);
+    ctx.font = `900 ${p.big ? 16 : 13}px Consolas, monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.strokeStyle = '#060913';
+    ctx.lineWidth = 4;
+    ctx.strokeText(p.text, 0, 0);
+    ctx.fillStyle = p.color;
+    ctx.fillText(p.text, 0, 0);
+    ctx.restore();
+  }
+
+  // 8. BANNERS (placed at y=156 so always clear of Fever win total at y=220 and reels at y=275..400).
+  if (state.bannerUntil > state.simTime && state.banner) {
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '900 36px Impact, Bahnschrift, sans-serif';
+    ctx.strokeStyle = '#23050B';
+    ctx.lineWidth = 7;
+    ctx.strokeText(state.banner, 310, 156);
+    ctx.fillStyle = state.bannerColor;
+    ctx.fillText(state.banner, 310, 156);
+    ctx.restore();
+  }
+
+  ctx.restore();
+
+  // Position HTML Fever win total overlay with live punch scale.
+  positionBoardOverlays();
+
+  // Independent 60ms white impact flash (alpha 0.85 -> 0, REVIEW bug 3).
+  if (state.flashTimer > 0) {
+    const a = 0.85 * clamp(state.flashTimer / 0.06, 0, 1);
+    ctx.fillStyle = `rgba(255,255,255,${a.toFixed(4)})`;
+    ctx.fillRect(0, 0, W, H);
+  }
+}
+
+// =========================================================================
+// UPGRADES & IN-PLACE HUD UPDATES (REVIEW bugs 7, 9, 10, 13 + Art Corr 9)
+// =========================================================================
+
+function costOf(u, level = u.level) {
+  return Math.ceil(u.base * Math.pow(u.growth, level));
+}
+
+function quoteUpgrade(u, bulk) {
+  const remaining = u.maxLevel != null ? Math.max(0, u.maxLevel - u.level) : 999;
+  if (remaining === 0) return { qty: 0, displayQty: 0, total: 0, canBuy: false, maxed: true };
+
+  if (bulk === 'max') {
+    let qty = 0, total = 0;
+    while (qty < remaining) {
+      const c = costOf(u, u.level + qty);
+      if (total + c > state.coins) break;
+      total += c;
+      qty++;
+    }
+    if (qty >= 1) return { qty, displayQty: qty, total, canBuy: true, maxed: false };
+    return { qty: 0, displayQty: 1, total: costOf(u, u.level), canBuy: false, maxed: false };
+  }
+
+  // ×1 or all-or-nothing ×10 clamped to remaining levels (REVIEW bug 9).
+  const target = Math.min(bulk, remaining);
+  let total = 0;
+  for (let i = 0; i < target; i++) total += costOf(u, u.level + i);
+  return { qty: target, displayQty: target, total, canBuy: state.coins >= total && target > 0, maxed: false };
+}
+
+function describeUpgrade(u, dq) {
+  if (u.maxLevel != null && u.level >= u.maxLevel) return 'MAX LEVEL (24 active dice)';
+  const n = Math.max(1, dq);
+  if (u.id === 'base') return `Base payout ${baseValue()} → ${baseValue() + n}`;
+  if (u.id === 'rate') {
+    if (u.level === 0 && n === 1) return 'One die every 5s (switch AUTO on)';
+    return `${autoRate().toFixed(1)} → ${(autoRate() + n * 0.2).toFixed(1)} drops/s`;
+  }
+  if (u.id === 'mult') return `×${globalMult(false).toFixed(2)} → ×${(1 + (u.level + n) * 0.1).toFixed(2)}`;
+  if (u.id === 'cap') return `${diceCap()} → ${Math.min(24, diceCap() + n * 2)} active dice`;
+  return '';
+}
+
+function buyUpgrade(id) {
+  const u = upgrades.find(x => x.id === id);
+  if (!u) return;
+  const q = quoteUpgrade(u, state.bulk);
+  if (!q.canBuy || q.qty < 1) return;
+  state.coins -= q.total;
+  u.level += q.qty;
+  updateCards();
+  updateUi();
+}
+
+function initCardsOnce() {
+  // REVIEW bug 13 + Art Correction 9: build cards ONCE with 44px icon+LV column, 1fr text, 88px price button.
+  ui.cards.innerHTML = upgrades.map(u =>
+    `<div class="card" data-card="${u.id}">` +
+      `<div class="icon-col"><div class="icon">${u.icon}</div><span class="level mono">LV.0</span></div>` +
+      `<div class="card-body"><h3>${u.name}</h3><p></p></div>` +
+      `<button class="buy mono" data-buy="${u.id}"></button>` +
+    `</div>`
+  ).join('');
+  ui.cards.querySelectorAll('[data-buy]').forEach(btn => {
+    btn.addEventListener('click', () => buyUpgrade(btn.dataset.buy));
+  });
+  updateCards();
+}
+
+function updateCards() {
+  const els = ui.cards.children;
+  for (let i = 0; i < upgrades.length; i++) {
+    const u = upgrades[i], el = els[i];
+    if (!el) continue;
+    const q = quoteUpgrade(u, state.bulk);
+    el.querySelector('.level').textContent = `LV.${u.level}`;
+    el.querySelector('p').textContent = describeUpgrade(u, q.displayQty);
+    const b = el.querySelector('.buy');
+    b.disabled = !q.canBuy || q.maxed;
+    b.classList.toggle('afford', q.canBuy && !q.maxed);
+    if (q.maxed) {
+      b.textContent = 'MAX LEVEL';
+    } else if (state.bulk === 'max' && q.qty > 0) {
+      b.textContent = `+${q.qty} · ${fmt(q.total)}`;
+    } else if (state.bulk === 10) {
+      b.textContent = `×${q.qty} · ${fmt(q.total)}`;
+    } else {
+      b.textContent = fmt(q.total);
+    }
+  }
+}
+
+function updateUi() {
+  const fever = isFever();
+  const tulip = isTulip();
+  const pityActive = state.simTime < state.pityBloomUntil && !fever;
+
+  // Rolling 5-second average on gameplay clock `simTime`.
+  const cutoff = state.simTime - 5.0;
+  let writeIdx = 0, sum5 = 0;
+  for (let i = 0; i < state.income.length; i++) {
+    if (state.income[i].t >= cutoff) {
+      state.income[writeIdx++] = state.income[i];
+      sum5 += state.income[i].v;
+    }
+  }
+  state.income.length = writeIdx;
+
+  ui.coins.textContent = fmt(state.coins);
+  ui.rate.textContent = `+${fmt(sum5 / 5, true)} / sec`;
+  ui.cap.textContent = `D20 ${dice.length} / ${diceCap()}`;
+  ui.mult.textContent = `×${globalMult().toFixed(2)}`;
+
+  ui.status.classList.toggle('fever', fever);
+  ui.status.classList.toggle('pity-active', pityActive);
+  if (fever) {
+    ui.status.textContent = `FEVER · ${Math.ceil(Math.max(0, state.feverUntil - state.simTime))}s`;
+  } else if (pityActive) {
+    ui.status.textContent = `PITY BLOOM · ${Math.ceil(Math.max(0, state.pityBloomUntil - state.simTime))}s`;
+  } else if (tulip) {
+    ui.status.textContent = `TULIPS BLOOM · ${Math.ceil(Math.max(0, state.tulipUntil - state.simTime))}s`;
+  } else if (reels.spinning) {
+    ui.status.textContent = reels.reachActive ? 'CHANCE · REACH!' : 'REELS SPINNING';
+  } else {
+    ui.status.textContent = 'CABINET READY';
+  }
+
+  if (fever) {
+    const rem = Math.max(0, state.feverUntil - state.simTime);
+    ui.gauge.style.width = (clamp(rem / FEVER_DURATION, 0, 1) * 100).toFixed(1) + '%';
+    ui.feverLabel.textContent = 'FEVER ACTIVE';
+    ui.feverPct.textContent = `${Math.ceil(rem)}s`;
+    ui.nextCharge.textContent = `NEXT +${Math.floor(state.nextCharge * 100)}%`;
+  } else {
+    ui.gauge.style.width = (clamp(state.charge, 0, 1) * 100).toFixed(1) + '%';
+    ui.feverLabel.textContent = 'FEVER CHARGE';
+    ui.feverPct.textContent = `${Math.floor(state.charge * 100)}%`;
+    ui.nextCharge.textContent = '';
+  }
+
+  ui.pity.style.width = clamp(state.pity, 0, 100) + '%';
+  ui.pityText.textContent = `${state.pity} / 100`;
+  ui.drop.disabled = dice.length >= diceCap();
+
+  ui.bigwin.classList.toggle('show', fever);
+  ui.bigwinValue.textContent = '+' + fmt(state.feverWin);
+
+  // Strict AUTO control display (REVIEW bug 7).
+  const baseAuto = autoRate();
+  if (baseAuto <= 0) {
+    state.auto = false;
+    ui.auto.disabled = true;
+    ui.auto.classList.remove('on');
+    ui.auto.setAttribute('aria-pressed', 'false');
+    ui.autoState.textContent = 'LOCKED — BUY AUTO';
+  } else {
+    const curRate = baseAuto * (fever ? 4 : 1);
+    ui.auto.disabled = false;
+    ui.auto.classList.toggle('on', state.auto);
+    ui.auto.setAttribute('aria-pressed', String(state.auto));
+    ui.autoState.textContent = `${state.auto ? 'ON' : 'OFF'} · ${curRate.toFixed(1)}/s`;
+  }
+
+  updateCards();
+}
+
+function resize() {
+  const cw = boardWrap.clientWidth || 620;
+  const ch = boardWrap.clientHeight || 640;
+  const ndpr = Math.min(window.devicePixelRatio || 1, 2);
+  const nscale = Math.min(cw / BOARD_W, ch / BOARD_H);
+  const key = `${cw}x${ch}@${ndpr}`;
+  if (key === lastLayoutKey) return;
+  lastLayoutKey = key;
+
+  W = cw; H = ch; dpr = ndpr; scale = nscale;
+  ox = (W - BOARD_W * scale) / 2;
+  oy = (H - BOARD_H * scale) / 2;
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  preRenderStatic();
+  positionBoardOverlays();
+}
+
+// =========================================================================
+// INPUTS & MAIN LOOP (120Hz fixed simulation, 240Hz collision substeps)
+// =========================================================================
+
+ui.drop.addEventListener('click', () => launch(false));
+canvas.addEventListener('click', () => launch(false));
+addEventListener('keydown', e => {
+  if (e.code === 'Space' && !e.repeat) {
+    e.preventDefault();
+    launch(false);
+  }
+});
+ui.auto.addEventListener('click', () => {
+  if (autoRate() <= 0) return;
+  state.auto = !state.auto;
+  updateUi();
+});
+document.querySelectorAll('[data-bulk]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.bulk = btn.dataset.bulk === 'max' ? 'max' : Number(btn.dataset.bulk);
+    document.querySelectorAll('[data-bulk]').forEach(x => x.classList.toggle('active', x === btn));
+    updateCards();
+  });
+});
+
+new ResizeObserver(resize).observe(boardWrap);
+addEventListener('resize', resize);
+
+let lastNow = performance.now();
+let acc = 0;
+const FIX = 1 / 120;
+const frameDeltas = [];
+
+document.addEventListener('visibilitychange', () => {
+  // REVIEW bug 12: pause gameplay clock when tab is hidden; zero catch-up burst on return.
+  if (!document.hidden) {
+    lastNow = performance.now();
+    acc = 0;
+  }
+});
+
+function loop(now) {
+  const rawDt = Math.max(0, (now - lastNow) / 1000);
+  lastNow = now;
+  const dt = Math.min(0.05, rawDt);
+
+  if (!document.hidden) {
+    if (rawDt > 0) {
+      frameDeltas.push(rawDt * 1000);
+      if (frameDeltas.length > 600) frameDeltas.shift();
+    }
+    state.realTime += dt;
+
+    // Independent flash (60ms) and shake (200ms) decay even during hit-stop (REVIEW bug 3).
+    if (state.flashTimer > 0) state.flashTimer = Math.max(0, state.flashTimer - dt);
+    if (state.shakeTimer > 0) state.shakeTimer = Math.max(0, state.shakeTimer - dt);
+
+    if (state.hitStop > 0) {
+      // Freeze physics and gameplay clock completely; do NOT accumulate `acc`!
+      state.hitStop = Math.max(0, state.hitStop - dt);
+    } else {
+      acc += dt;
+      let steps = 0;
+      while (acc >= FIX && steps < 8) {
+        updateSim(FIX);
+        physics(FIX / 2);
+        physics(FIX / 2);
+        acc -= FIX;
+        steps++;
+      }
+    }
+
+    render();
+
+    if (now - state.lastUiReal >= 150) {
+      updateUi();
+      const sorted = [...frameDeltas].sort((a, b) => a - b);
+      const med = sorted[Math.floor(sorted.length * 0.5)] || 0;
+      const p95 = sorted[Math.floor(sorted.length * 0.95)] || 0;
+      document.body.dataset.qa = JSON.stringify({
+        ...state.qa,
+        pinCount: pins.length,
+        active: dice.length,
+        mode: state.mode,
+        simTime: +state.simTime.toFixed(2),
+        feverRem: isFever() ? +(state.feverUntil - state.simTime).toFixed(2) : 0,
+        charge: +state.charge.toFixed(3),
+        nextCharge: +state.nextCharge.toFixed(3),
+        feverWin: Math.floor(state.feverWin),
+        coins: Math.floor(state.coins),
+        queueLen: reels.queue.length,
+        reachActive: reels.reachActive,
+        medianMs: +med.toFixed(2),
+        p95Ms: +p95.toFixed(2),
+        fpsEst: med > 0 ? +(1000 / med).toFixed(1) : 0,
+        scale: +scale.toFixed(4)
+      });
+      state.lastUiReal = now;
+    }
+  }
+  requestAnimationFrame(loop);
+}
+
+// Verification hooks (zero external dependencies; clean inspection for headless Chrome QA).
+window.__pachinko = {
+  launch: (face = 0) => launch(false, face),
+  forceFever: forceFeverClean,
+  forceReach: () => {
+    reels.spinning = true;
+    reels.startSim = state.simTime - 1.15;
+    reels.targets = [20, 20, 7];
+    reels.values = [20, 20, 7];
+    reels.locked = [true, true, false];
+    reels.lockTimes = [0.7, 1.1, 2.9];
+    reels.reachActive = true;
+    reels.reachStartSim = state.simTime;
+    reels.stripPos = [3 * REEL_TABLE.cellPitch, 3 * REEL_TABLE.cellPitch, 0];
+    reels.queue = [{ tier: 'normal' }, { tier: 'hot' }, { tier: 'rainbow' }];
+  },
+  triggerHeso: (face = 18) => {
+    const d = {
+      id: state.nextDieId++, x: 310, y: 425, vx: 0, vy: 220, r: DIE_PHYS_R, visR: DIE_VIS_R,
+      face, angle: 0, av: 0, numAngle: 0, numVel: 0,
+      trail: Array.from({ length: TRAIL_LEN }, () => ({ x: 310, y: 425 })), trailHead: 0, trailCount: 1, trailAccum: 0,
+      guide: false, guideT: 0, guideSpeed: 0, feverDie: isFever(), crit: face === 20,
+      starburstUntil: 0, glitchUntil: 0, catching: false, catchElapsed: 0, catchScale: 1, catchSnap: null,
+      resolved: false, dead: false
+    };
+    dice.push(d);
+    beginCatch(d, 310, MOUTHS.heso.y, 'heso', MOUTHS.heso.mul, MOUTHS.heso.gauge);
+  },
+  triggerAttacker: (face = 10) => {
+    const d = {
+      id: state.nextDieId++, x: 310, y: 660, vx: 0, vy: 240, r: DIE_PHYS_R, visR: DIE_VIS_R,
+      face, angle: 0, av: 0, numAngle: 0, numVel: 0,
+      trail: Array.from({ length: TRAIL_LEN }, () => ({ x: 310, y: 660 })), trailHead: 0, trailCount: 1, trailAccum: 0,
+      guide: false, guideT: 0, guideSpeed: 0, feverDie: isFever(), crit: face === 20,
+      starburstUntil: 0, glitchUntil: 0, catching: false, catchElapsed: 0, catchScale: 1, catchSnap: null,
+      resolved: false, dead: false
+    };
+    dice.push(d);
+    beginCatch(d, 310, MOUTHS.attacker.y, 'attacker', MOUTHS.attacker.mul, MOUTHS.attacker.gauge);
+  },
+  setCoins: v => { state.coins = v; updateUi(); },
+  setAutoLevel: lv => { upgrades[1].level = lv; updateUi(); },
+  setCapLevel: lv => { upgrades[3].level = Math.min(8, lv); updateUi(); },
+  setAutoOn: on => { state.auto = !!on && autoRate() > 0; updateUi(); },
+  getState: () => ({
+    mode: state.mode, simTime: state.simTime, hitStop: state.hitStop,
+    coins: state.coins, feverWin: state.feverWin, charge: state.charge, nextCharge: state.nextCharge,
+    feverUntil: state.feverUntil, tulipUntil: state.tulipUntil, pity: state.pity,
+    diceCount: dice.length, diceCoords: dice.map(d => [d.id, +d.x.toFixed(1), +d.y.toFixed(1), d.face, d.catching]),
+    reels: { spinning: reels.spinning, locked: [...reels.locked], values: [...reels.values], targets: [...reels.targets], reachActive: reels.reachActive, queueLen: reels.queue.length },
+    pinCount: pins.length,
+    pinZones: pins.reduce((acc, p) => { acc[p.zone] = (acc[p.zone] || 0) + 1; return acc; }, {}),
+    qa: state.qa,
+    scale, ox, oy
+  }),
+  stats: () => JSON.parse(document.body.dataset.qa || '{}')
+};
+
+resize();
+initCardsOnce();
+renderLog();
+updateUi();
+requestAnimationFrame(loop);
 })();
 </script>
 </body>

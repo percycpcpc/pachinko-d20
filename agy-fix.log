@@ -1,0 +1,56 @@
+root agent idle; waiting for 1 background task(s) to finish
+The rebuilt `index.html` is in place and the real-time headless Chrome verification suite is running now; waiting for it to finish so I can inspect the test results and screenshots.
+Applied the layout, symmetric bezel, 60Hz tapered ribbon sampling, batched D20 stroke, and instant Fever Win counter refinements; the re-verification pass in headless Chrome is now running.
+Running the final headless Chrome verification pass with the resize fix and full-cascade Fever capture; waiting for completion.
+Capturing the peak Fever cascade screenshot (`captures/agy-fever.png`) and measuring FPS with 10–15 active dice.
+Completed the full fix pass on [index.html](file:///C:/Users/Crimson/Projects/pachinko-d20/index.html) against [REVIEW.md](file:///C:/Users/Crimson/Projects/pachinko-d20/docs/REVIEW.md) as a single self-contained HTML file with zero external requests.
+
+### What changed in [index.html](file:///C:/Users/Crimson/Projects/pachinko-d20/index.html)
+
+- **Canvas layout & static layer alignment (Bug 2, Art 1, Art 9):**
+  - Fixed the previous pass's double-offset/double-scale bug on `staticLayer` by sizing `staticLayer` to `620*scale*dpr × 800*scale*dpr` with a transparent background so Fever rays render cleanly behind hardware and pins.
+  - Restored clean UTF-8 typography (removed all `??` / broken `</span>` mojibake), moved `DROP!` into a dedicated footer bar below the cabinet, positioned `#bigwin` using `(ox + 310*scale, oy + 220*scale)`, added `position: absolute; inset: 0` on `<canvas>` plus `ResizeObserver` + `resize` listener (verified zero scrollbars at both `1440×900` and `1280×800`, `boardHeight = 650px >= 640px`, rendered die diameter `27.63px >= 24px`).
+  - Applied Art Correction 9 HUD hierarchy (`64px` header, `32px` coins, `13px` income, `12px` labels/level badges inside the `44px` icon column, `11px` stat deltas, `220px / minmax(496px,1fr) / 340px` grid with `12px` gutters, `DICE` active tab + muted `More systems after prototype` line replacing disabled tabs, `44px` emerald/locked price buttons).
+- **124-pin routed field, launch channel, & swept collision (Bugs 1, 4, 12, Art 2):**
+  - Replaced the 119-pin formula arcs with an authored **124-pin routed field** (`28` crown / `32` left shoulder / `28` right shoulder / `16` center-heso including gatekeepers `(278,405)` and `(342,405)` / `20` lower-tulip), validated with zero stuck dice.
+  - Rebuilt the 40px launch guide rail completely inside the domed brass frame (`(55,690)` through `(245,52)` to `(338,65)`), added curved domed-arch interior collision, physical return bumper `(540,105, r=22, e=0.55)`, swept circle-vs-pin/bumper TOI collision with deterministic coincident separation and immediate `1250 px/s` speed clamping, plus physical colliders on the chamfered reel bezel, sealed attacker vault, open attacker jambs, heso funnel rails, and bottom pocket dividers.
+- **Shared pocket mouths & 120ms catch presentation (Bugs 4, 8):**
+  - Defined `MOUTHS` once for drawing and downward swept-segment crossing (`heso y=430 x=279–341`, open tulips `y=570 x=95–190` and `430–525`, attacker `y=665 x=220–400`, bottom `y=755` split at `150/470`); sealed tulips do not intake until bloom (explicitly documented v0 simplification).
+  - Implemented the `120ms` catch state (collisions disabled, numeral snapped to `0°`, scale `1 → 1.25 → 1`, single award event with face-inclusive popup `D20 18 · HESO +27`), plus dedicated Nat 1 catch shudder + 6 violet/crimson motes and Nat 20 8-spike starburst (`24→42px`, `350ms`, `2px` white rim) at launch and catch.
+- **4-deep Heso queue, mechanical scrolling reels, & lock-driven Reach (Bug 5, Art 5, Art 7):**
+  - Added `reels.queue` (max 4 credits) displayed as four `6px` horyū orbs at `x=280/300/320/340, y=389`; queue-full converts to `+8%` charge in addition to normal heso charge with `QUEUE FULL +8%`.
+  - Replaced digit substitution with clipped `48×60` vertical scrolling strips (`1200 px/s`, decelerating into `0.7 / 1.1 / 1.5s` locks with `140ms` overshoot bounce). Reach (`+1.4s` on 3rd reel, `65%` outer vignette with undimmed reel bay, inward crimson/amber beams, `8px` inward bezel clamp brackets, `CHANCE!!` at `y=250`) activates strictly once reels 0 and 1 actually lock matching values.
+- **Explicit Normal/Fever state machine & unified gameplay clock (Bugs 3, 6, 7, 9, 10, 11, 12, 13):**
+  - Unified all simulation timers (`feverUntil`, `tulipUntil`, `pityBloomUntil`, reels, catch pop, 5s income window) onto one `state.simTime` clock paused on hidden tab; kept 80ms hit-stop gating physics/simTime with zero catch-up burst while flash (`60ms`, `.85→0`) and shake (`200ms`, `6px→0`) decay independently.
+  - Implemented explicit `normal | fever` transitions processed before payouts each tick, exact `20.0s` Fever duration, separate `state.nextCharge` (visibly shown as `NEXT +XX%` in header) accumulating attacker `+3%` and Fever triples `+50%` without extending the timer or resetting `feverWin`, and `Math.max` discipline on all tulip bloom timers (with distinct `PITY BLOOM` status for the 10s pity reward).
+  - Scaled reel hit bonus to `25 × baseValue × globalMult`, added documented `REEL_TABLE`, clamped bulk quotes to remaining cap levels with quote-aware stat deltas, fixed 60Hz 7-point tapered ribbon trails (fixed-size ring buffers, zero per-frame allocations), and batched D20 edge strokes.
+- **Coherent D20 polyhedron & mechanical/Fever staging (Art 3, 4, 5, 6, 8):**
+  - Built 9-vertex rotating D20 mesh (6 outer hex vertices + 3 inner inverted triangle vertices, 9 peripheral + 1 unobstructed center triangle, flat light-shaded facets from `(-0.6,-0.8)`, `#1A1412` 1.25px edges, `13px` bold Consolas numeral with independent spring-damped upright angle capped at `±22°`, warm gold facets for ordinary Fever dice and prismatic facets for Nat 20 alone).
+  - Added subdued `#B98B37` brass pins with `1.25px (-1.5,-1.5)` `#FFF4C2` glints, chamfered `210×125` bezel (`16px` chamfer + `8px` dark-brass extrusion), hinged tulips (`5px` hinge discs, `40°` over `180ms` with `10%` overshoot settling by `260ms`), attacker vault (`8px` dark/gold hazard chevrons sliding upward `45px` over `180ms` to expose molten-gold cavity + downward arrow + `ATTACKER ×10`), `180ms` burgundy interpolation, 12 rotating gold/white rays behind hardware, `55×22` gold bezel wings, 40 LED bulbs on the exact domed frame path chasing every `62.5ms`, `1→1.18→1` `200ms` Fever Win counter punch on every attacker intake, semantic payout popup colors, and `100ms` same-pocket popup coalescence during Fever.
+
+### Remaining deviations from [REVIEW.md](file:///C:/Users/Crimson/Projects/pachinko-d20/docs/REVIEW.md)
+
+- **Headless software FPS vs 60fps target (Bug 13 / SPEC acceptance):** Measured in real-time headless Chrome (Windows software rasterizer without GPU acceleration) at **median `17.9 ms` (`55.9 FPS`), mean `52.5–53.1 FPS`, p95 `18.6–35.2 ms`** across 15–24 active dice during Fever; hardware-accelerated 60fps desktop profiling and a full 60s Fever soak were not run in this headless pass.
+- **10-minute balance/economy playtest (Bugs 10, 11):** `REEL_TABLE` and full pocket/heso/queue/Fever telemetry are exposed via `window.__pachinko.stats()`, and short-run pacing was verified, but a 10-minute continuous local playtest log was not executed.
+- **Left vs. right shoulder skew (Bug 1 / Art 2):** Both shoulders and center reliably receive dice on every 20-launch run (no stuck dice, 100% crown hits), though left-shoulder traffic is lighter (~15–20%) than right-shoulder (~75–85%) because the guided launch exits rightward near `(338,65)`.
+
+### Verification results (real-time headless Chrome via CDP, no virtual-time)
+
+- **Console / runtime / network:** `0` console errors, `0` uncaught exceptions, `dataset.error = null`, `0` external network requests.
+- **Responsive layout & DOM stability:**
+  - `1440×900`: `scrollHeight = 900`, `boardHeight = 750px`, `scale = 0.9375`, `DROP!` fully visible below cabinet (`bottom = 885px`).
+  - `1280×800`: `scrollHeight = 800`, `boardHeight = 650px`, `scale = 0.8125`, rendered D20 diameter `27.63px`, active die preserved across resize, upgrade card DOM nodes updated in place (`cardSameDom = true`).
+  - Bulk/cap boundary: `×10` at Cap LV.5 clamps cleanly to `×3 · 114K` (`18 → 24 active dice`); at LV.8 displays `MAX LEVEL` disabled.
+- **20-launch real-time test:** `20 / 20` released above `y = 90`, `269` crown pin strikes, `0` stuck dice (`remainingActive = 0`), left shoulder (`3`), center (`17`), and right shoulder (`18`) all hit; organically hit heso (`2`), tulips (`5`), and triggered Fever attacker (`3`).
+- **Hit-stop freeze test:** Moving die stayed strictly frozen at `(55, 224.8)` across `38ms` inside Nat 20's `80ms` hit-stop (`frozenDuringHitStop = true`), then resumed to `(65.6, 146.2)` afterward.
+- **Mechanics & payout formulas:**
+  - Fever entered for exact `20.0s`; `AUTO` at level 0 stayed locked and launched `0` dice during Fever.
+  - Attacker at Base 1 / Mult 1 during Fever paid exact `200` for face 10 (`+0.03` `nextCharge`) and exact `2000` for Nat 20 (`feverWin = 2200`).
+  - 6 rapid heso catches filled active spin + `4` queued orbs (`hesoQueueLen = 4`) and converted the 6th to `+8%` charge (`queueFullConverts = 1`).
+- **FPS during Fever with 8+ active dice:**
+  - 15–18 active dice (`avg 16.5`): `55.9 FPS` median (`17.9 ms`), `53.1 FPS` mean, `35.2 ms` p95.
+  - 17–24 active dice (`avg 21.1`): `55.9 FPS` median (`17.9 ms`), `52.5 FPS` mean, `18.6–35.2 ms` p95.
+- **Verification screenshots:**
+  - [agy-fever.png](file:///C:/Users/Crimson/Projects/pachinko-d20/captures/agy-fever.png) — active Fever cascade (`17 / 24` dice, `+782` Fever Win clear of reels at `y=220`, `ATTACKER ×2 +560` coalesced popup, gold bezel wings, 40 frame LEDs, open tulips & molten-gold attacker).
+  - [agy-baseline.png](file:///C:/Users/Crimson/Projects/pachinko-d20/captures/agy-baseline.png) — baseline playfield, 124 pins, coherent D20s, tapered comet ribbons, Nat 1/Nat 20, HUD.
+  - [agy-reach.png](file:///C:/Users/Crimson/Projects/pachinko-d20/captures/agy-reach.png) — Reach tension staging (`65%` outer vignette, undimmed reel bay, inward beams, clamped brackets, `20 | 20 | [scrolling]` strip, `CHANCE!!` at `y=250`, horyū orbs).
